@@ -3,16 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <title>Граф Персонажей</title>
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
     <style>
-        #network-container { width: 100%; height: 600px; border: 1px solid lightgray; }
-        #info-panel { padding: 10px; border: 1px solid #ccc; margin-top: 10px; background: #f9f9f9; }
+        .hero {
+            max-width: 700px;
+            margin: 80px auto;
+            padding: 40px;
+            text-align: center;
+        }
+        .hero img.avatar {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            border: 3px solid var(--accent);
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+        .hero h1 { margin-bottom: 15px; }
+        .hero p { color: var(--muted); line-height: 1.6; margin-bottom: 30px; }
+        .hero .buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
     </style>
 </head>
 <body>
-    <div id="network-container"></div>
-    <div id="info-panel">Нажмите на персонажа или связь, чтобы увидеть информацию.</div>
+    <nav><span class="logo">✦ Character Graph</span></nav>
 
-    <script src="js/script.js"></script>
+    <main class="hero">
+        <img src="images/avatar.jpg" alt="Мой аватар" class="avatar"
+             onerror="this.style.display='none'">
+        <h1>Привет, я — [Ваше имя]</h1>
+        <p>
+            Здесь я коллекционирую персонажей своих историй, показываю их связи
+            и отношения. Можно посмотреть всё в виде интерактивного графа или
+            пролистать каталог с подробными описаниями.
+        </p>
+        <div class="buttons">
+            <a href="graph.html" class="btn">🕸️ Открыть граф связей</a>
+            <a href="catalog.html" class="btn secondary">📖 Каталог персонажей</a>
+        </div>
+    </main>
 </body>
 </html>
