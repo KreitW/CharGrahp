@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Каталог персонажей</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .catalog { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        .catalog h1 { margin-bottom: 25px; }
+        .character-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            padding: 15px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .character-row:hover {
+            transform: translateX(5px);
+            border-color: var(--accent);
+        }
+        .character-row img {
+            width: 64px; height: 64px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--border);
+        }
+        .character-row .info { flex: 1; }
+        .character-row .info h3 { margin-bottom: 5px; }
+        .character-row .info p { color: var(--muted); font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <nav>
+        <span class="logo">✦ Character Graph</span>
+        <a href="index.html">Главная</a>
+        <a href="graph.html">Граф</a>
+    </nav>
+
+    <div class="catalog">
+        <h1>Все персонажи</h1>
+        <div id="list">Загрузка...</div>
+    </div>
+
+    <script src="js/catalog.js"></script>
+</body>
+</html>
