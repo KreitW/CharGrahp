@@ -2,8 +2,8 @@ let network, nodes, edges, container;
 let currentPopup = null;
 let appData = null;
 
-const INITIAL_RADIUS = 300;
-const SPRING_LENGTH  = 200;
+const INITIAL_RADIUS = 400;
+const SPRING_LENGTH  = 220;
 const GRAVITY        = -250;
 
 const MOODS = {
@@ -54,14 +54,16 @@ function showPopup(html, x, y) {
     currentPopup = popup;
 }
 
-function feelingBlock(person, mood, text) {
+// ⚡ Добавлен targetName — чтобы было понятно, К КОМУ чувство
+function feelingBlock(person, mood, text, targetName) {
     const m = MOODS[mood] || MOODS.indifference;
+    const targetStr = targetName ? `<span style="color:var(--muted);font-weight:normal"> → ${targetName}</span>` : '';
     return `
         <div class="feeling-row" style="border-left-color:${m.color}">
             <img src="${person.image}" class="feeling-avatar" alt="">
             <div class="feeling-body">
                 <div class="feeling-who" style="color:${m.color}">
-                    ${person.label} → <span style="opacity:0.6;font-weight:normal">${m.label}</span>
+                    ${person.label}${targetStr} <span style="opacity:0.6;font-weight:normal">(${m.label})</span>
                 </div>
                 <div class="feeling-text">${text || ''}</div>
             </div>
@@ -69,7 +71,6 @@ function feelingBlock(person, mood, text) {
     `;
 }
 
-// строка про родство (для попапа)
 function relationLine(orig, fromN, toN) {
     if (orig.type !== 'family') return '';
     let text = '';
@@ -110,7 +111,7 @@ function makeVisualEdges(data, visible) {
         else if (showRel) mode = 'emotional';
         else return;
 
-        // РЕЖИМ РОДОСЛОВНАЯ — структурные линии с label "Отец"/"Сёстры" и т.д.
+        // РЕЖИМ РОДОСЛОВНАЯ
         if (mode === 'family') {
             const active = e.contact !== 'no';
             const color = active ? FAMILY_ACTIVE : FAMILY_INACTIVE;
@@ -132,7 +133,7 @@ function makeVisualEdges(data, visible) {
             return;
         }
 
-        // РЕЖИМ ЭМОЦИИ — label = имя эмоции, НЕ "Отец"
+        // РЕЖИМ ЭМОЦИИ
         const fm = e.feelings?.fromMood || defaultMood(e);
         const tm = e.feelings?.toMood || fm;
 
@@ -140,7 +141,7 @@ function makeVisualEdges(data, visible) {
             const m = MOODS[fm] || MOODS.indifference;
             result.push({
                 id: e.id, from: e.from, to: e.to,
-                label: m.label,     // ← "Симпатия" / "Обида" — эмоция, не родство
+                label: m.label,
                 arrows: 'none', width: 2,
                 color: { color: m.color, highlight: m.color, hover: m.color },
                 font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
@@ -151,7 +152,6 @@ function makeVisualEdges(data, visible) {
             const mf = MOODS[fm] || MOODS.indifference;
             const mt = MOODS[tm] || MOODS.indifference;
 
-            // кривая 1: from → to (чувство from)
             result.push({
                 id: e.id + '|fm', from: e.from, to: e.to,
                 label: mf.label,
@@ -163,7 +163,6 @@ function makeVisualEdges(data, visible) {
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
                 _side: 'from', _origColor: mf.color
             });
-            // кривая 2: to → from (чувство to)
             result.push({
                 id: e.id + '|tm', from: e.to, to: e.from,
                 label: mt.label,
@@ -197,26 +196,28 @@ function buildEdgePopup(visEdge, data) {
     let title, contentHTML;
 
     if (side === 'from') {
-        // клик по кривой from → to — ТОЛЬКО чувство from
         title = `${fromN.label} → ${toN.label}`;
         contentHTML = hasFeelings
-            ? `<div class="feelings">${feelingBlock(fromN, fm, orig.feelings.from)}</div>`
+            ? `<div class="feelings">${feelingBlock(fromN, fm, orig.feelings.from, toN.label)}</div>`
             : `<p>${orig.title || ''}</p>`;
     } else if (side === 'to') {
-        // клик по кривой to → from — ТОЛЬКО чувство to
         title = `${toN.label} → ${fromN.label}`;
         contentHTML = hasFeelings
-            ? `<div class="feelings">${feelingBlock(toN, tm, orig.feelings.to)}</div>`
+            ? `<div class="feelings">${feelingBlock(toN, tm, orig.feelings.to, fromN.label)}</div>`
             : `<p>${orig.title || ''}</p>`;
     } else {
-        // одна линия (одинаковые чувства) — оба
+        // Если включена родословная (одна структурная линия) или чувства одинаковые
+        const isDirected = orig.subtype === 'parent';
+        const arrow = isDirected ? '→' : '↔';
+        
         title = hasFeelings
-            ? `${fromN.label} ↔ ${toN.label}`
+            ? `${fromN.label} ${arrow} ${toN.label}`
             : (orig.label || 'Связь');
+            
         contentHTML = hasFeelings
             ? `<div class="feelings">
-                ${feelingBlock(fromN, fm, orig.feelings.from)}
-                ${feelingBlock(toN, tm, orig.feelings.to)}
+                ${feelingBlock(fromN, fm, orig.feelings.from, toN.label)}
+                ${feelingBlock(toN, tm, orig.feelings.to, fromN.label)}
                </div>`
             : `<p>${orig.title || ''}</p>`;
     }
