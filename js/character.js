@@ -6,28 +6,29 @@ fetch('data.json')
     .then(data => {
         const profile = document.getElementById('profile');
         const node = data.nodes.find(n => n.id === id);
+
         if (!node) {
             profile.innerHTML = '<p>Персонаж не найден. <a href="catalog.html">В каталог</a></p>';
             return;
         }
-        document.title = node.label + ' — Граф Персонажей';
 
+        document.title = node.label + ' — Character Graph';
         const labels = data.tagLabels || {};
 
-        // ---- СВЯЗИ ----
+        // ---- связи ----
         const connections = data.edges.filter(e => e.from === id || e.to === id);
 
-        // ---- РОДОСЛОВНАЯ ----
+        // ---- родословная ----
         const family = buildFamily(data, id);
 
-        // ---- ГАЛЕРЕЯ ----
+        // ---- галерея ----
         const myEdgeIds = connections.map(e => e.id);
         const myImages = (data.gallery || []).filter(g =>
             (g.characters || []).includes(id) ||
             (g.edges || []).some(eid => myEdgeIds.includes(eid))
         );
 
-        // Собираем HTML
+        // ---- HTML ----
         const tagsHTML = (node.tags || []).map(t =>
             `<span class="tag-chip active" style="cursor:default">${labels[t] || t}</span>`
         ).join(' ');
@@ -36,7 +37,6 @@ fetch('data.json')
             const otherId = edge.from === id ? edge.to : edge.from;
             const other = data.nodes.find(n => n.id === otherId);
             const otherName = other ? other.label : otherId;
-            // Картинки, привязанные именно к этой связи
             const edgeImages = (data.gallery || []).filter(g => (g.edges || []).includes(edge.id));
             const edgeGalleryHTML = edgeImages.length ? `
                 <div class="edge-gallery">
@@ -72,7 +72,7 @@ fetch('data.json')
         profile.innerHTML = `
             <div class="left">
                 <img src="${node.image}" alt="${node.label}" onerror="this.style.display='none'">
-                <div style="margin-top:10px">${tagsHTML}</div>
+                <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">${tagsHTML}</div>
             </div>
             <div class="right">
                 <h1>${node.label}</h1>
@@ -96,10 +96,11 @@ fetch('data.json')
         `;
     });
 
-// ---------- ВСПОМОГАТЕЛЬНЫЕ ----------
 
+// ---------- РОДОСЛОВНАЯ ----------
 function buildFamily(data, id) {
     const familyEdges = data.edges.filter(e => e.type === 'family');
+
     const parents = familyEdges
         .filter(e => e.to === id && e.subtype === 'parent')
         .map(e => e.from);
@@ -113,7 +114,7 @@ function buildFamily(data, id) {
         .filter(e => e.subtype === 'spouse' && (e.from === id || e.to === id))
         .map(e => e.from === id ? e.to : e.from);
 
-    // Дяди/тёти — siblings родителей
+    // дяди/тёти — siblings родителей
     const uncles = [];
     parents.forEach(pid => {
         familyEdges.forEach(e => {
