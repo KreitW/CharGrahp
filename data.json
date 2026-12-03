@@ -9,224 +9,41 @@
     "neutral": "Нейтрал"
   },
   "nodes": [
-    {
-      "id": "mira",
-      "label": "Мира",
-      "image": "images/character-1.jpg",
-      "description": "Главная героиня первой вселенной. Упрямая, тихая, любит сидеть на крышах и смотреть в небо. Постоянно теряется между «надо» и «не хочу».",
-      "tags": ["universe-1", "female", "hero"],
-      "info": {
-        "Возраст": "21", "Пол": "Женский", "Вселенная": "Первая",
-        "Роль": "Главная героиня", "Рост": "168 см",
-        "День рождения": "12 марта", "Статус": "Жива"
-      }
-    },
-    {
-      "id": "kael",
-      "label": "Каэль",
-      "image": "images/character-2.jpg",
-      "description": "Её возлюбленный. Ленивый по жизни, но рядом с Мирой просыпается. Вечно в наушниках и с холодным чаем.",
-      "tags": ["universe-1", "male", "hero"],
-      "info": {
-        "Возраст": "22", "Пол": "Мужской", "Вселенная": "Первая",
-        "Роль": "Возлюбленный", "Рост": "182 см", "День рождения": "1 августа"
-      }
-    },
-    {
-      "id": "lena",
-      "label": "Лена",
-      "image": "images/character-1.jpg",
-      "description": "Мать Миры и Тессы. Уставшая, но сильная. Работает на двух работах, чтобы девочкам было хорошо.",
-      "tags": ["universe-1", "female", "neutral"],
-      "info": { "Возраст": "45", "Пол": "Женский", "Вселенная": "Первая", "Роль": "Мать", "Рост": "170 см" }
-    },
-    {
-      "id": "orion",
-      "label": "Орион",
-      "image": "images/character-2.jpg",
-      "description": "Отец Миры и Тессы. Пропадал из их жизни, но вернулся. Пытается всё исправить — не всегда получается.",
-      "tags": ["universe-1", "male", "neutral"],
-      "info": { "Возраст": "48", "Пол": "Мужской", "Вселенная": "Первая", "Роль": "Отец", "Рост": "185 см" }
-    },
-    {
-      "id": "tessa",
-      "label": "Тесса",
-      "image": "images/character-1.jpg",
-      "description": "Младшая сестра Миры. Громкая, живая, любит спорить со всеми подряд.",
-      "tags": ["universe-1", "female", "hero"],
-      "info": { "Возраст": "17", "Пол": "Женский", "Вселенная": "Первая", "Роль": "Младшая сестра", "Рост": "162 см" }
-    },
-    {
-      "id": "vlad",
-      "label": "Владислав",
-      "image": "images/character-2.jpg",
-      "description": "Дядя Миры и Тессы, брат Ориона. Странный тип, живёт в лесу, но девочек любит по-своему.",
-      "tags": ["universe-1", "male", "neutral"],
-      "info": { "Возраст": "50", "Пол": "Мужской", "Вселенная": "Первая", "Роль": "Дядя", "Рост": "188 см" }
-    },
-    {
-      "id": "nyx",
-      "label": "Никс",
-      "image": "images/character-1.jpg",
-      "description": "Антагонистка второй вселенной. Холодная, расчётливая. Считает, что Мира разрушила её мир.",
-      "tags": ["universe-2", "female", "villain"],
-      "info": { "Возраст": "30", "Пол": "Женский", "Вселенная": "Вторая", "Роль": "Антагонистка", "Рост": "175 см", "Статус": "Активна" }
-    },
-    {
-      "id": "raven",
-      "label": "Рейвен",
-      "image": "images/character-2.jpg",
-      "description": "Муж Никс. Молчаливый, опасный. Поддерживает её во всём, но иногда сомневается.",
-      "tags": ["universe-2", "male", "villain"],
-      "info": { "Возраст": "33", "Пол": "Мужской", "Вселенная": "Вторая", "Роль": "Супруг антагонистки", "Рост": "186 см" }
-    }
+    { "id": "mira", "label": "Мира", "image": "images/character-1.jpg", "description": "Главная героиня первой вселенной. Упрямая, тихая, любит сидеть на крышах и смотреть в небо. Постоянно теряется между «надо» и «не хочу».", "tags": ["universe-1", "female", "hero"], "info": { "Возраст": "21", "Пол": "Женский", "Вселенная": "Первая", "Роль": "Главная героиня", "Рост": "168 см", "День рождения": "12 марта", "Статус": "Жива" } },
+    { "id": "kael", "label": "Каэль", "image": "images/character-2.jpg", "description": "Её возлюбленный. Ленивый по жизни, но рядом с Мирой просыпается. Вечно в наушниках и с холодным чаем.", "tags": ["universe-1", "male", "hero"], "info": { "Возраст": "22", "Пол": "Мужской", "Вселенная": "Первая", "Роль": "Возлюбленный", "Рост": "182 см", "День рождения": "1 августа" } },
+    { "id": "lena", "label": "Лена", "image": "images/character-1.jpg", "description": "Мать Миры и Тессы. Уставшая, но сильная. Работает на двух работах, чтобы девочкам было хорошо.", "tags": ["universe-1", "female", "neutral"], "info": { "Возраст": "45", "Пол": "Женский", "Вселенная": "Первая", "Роль": "Мать", "Рост": "170 см" } },
+    { "id": "orion", "label": "Орион", "image": "images/character-2.jpg", "description": "Отец Миры и Тессы. Пропадал из их жизни, но вернулся. Пытается всё исправить — не всегда получается.", "tags": ["universe-1", "male", "neutral"], "info": { "Возраст": "48", "Пол": "Мужской", "Вселенная": "Первая", "Роль": "Отец", "Рост": "185 см" } },
+    { "id": "tessa", "label": "Тесса", "image": "images/character-1.jpg", "description": "Младшая сестра Миры. Громкая, живая, любит спорить со всеми подряд.", "tags": ["universe-1", "female", "hero"], "info": { "Возраст": "17", "Пол": "Женский", "Вселенная": "Первая", "Роль": "Младшая сестра", "Рост": "162 см" } },
+    { "id": "vlad", "label": "Владислав", "image": "images/character-2.jpg", "description": "Дядя Миры и Тессы, брат Ориона. Странный тип, живёт в лесу, но девочек любит по-своему.", "tags": ["universe-1", "male", "neutral"], "info": { "Возраст": "50", "Пол": "Мужской", "Вселенная": "Первая", "Роль": "Дядя", "Рост": "188 см" } },
+    { "id": "nyx", "label": "Никс", "image": "images/character-1.jpg", "description": "Антагонистка второй вселенной. Холодная, расчётливая. Считает, что Мира разрушила её мир.", "tags": ["universe-2", "female", "villain"], "info": { "Возраст": "30", "Пол": "Женский", "Вселенная": "Вторая", "Роль": "Антагонистка", "Рост": "175 см", "Статус": "Активна" } },
+    { "id": "raven", "label": "Рейвен", "image": "images/character-2.jpg", "description": "Муж Никс. Молчаливый, опасный. Поддерживает её во всём, но иногда сомневается.", "tags": ["universe-2", "male", "villain"], "info": { "Возраст": "33", "Пол": "Мужской", "Вселенная": "Вторая", "Роль": "Супруг антагонистки", "Рост": "186 см" } }
   ],
   "edges": [
-    {
-      "id": "e_orion_mira_parent",
-      "from": "orion", "to": "mira",
-      "label": "Отец", "type": "family", "subtype": "parent",
-      "feelings": {
-        "from": "Орион чувствует вину за пропавшие годы. Хочет всё исправить, но не знает как.",
-        "to": "Мира не может простить, но и не хочет терять снова."
-      }
-    },
-    {
-      "id": "e_mira_orion_child",
-      "from": "mira", "to": "orion",
-      "label": "Дочь", "type": "family", "subtype": "child",
-      "feelings": {
-        "from": "Мира не может простить, но и не хочет терять снова.",
-        "to": "Орион чувствует вину за пропавшие годы. Хочет всё исправить, но не знает как."
-      }
-    },
-    {
-      "id": "e_orion_tessa_parent",
-      "from": "orion", "to": "tessa",
-      "label": "Отец", "type": "family", "subtype": "parent",
-      "feelings": {
-        "from": "Орион растерян — Тесса его почти не помнит.",
-        "to": "Тесса относится проще, чем Мира. Ей просто любопытно."
-      }
-    },
-    {
-      "id": "e_tessa_orion_child",
-      "from": "tessa", "to": "orion",
-      "label": "Дочь", "type": "family", "subtype": "child",
-      "feelings": {
-        "from": "Тесса относится проще, чем Мира. Ей просто любопытно.",
-        "to": "Орион растерян — Тесса его почти не помнит."
-      }
-    },
-    {
-      "id": "e_lena_mira_parent",
-      "from": "lena", "to": "mira",
-      "label": "Мать", "type": "family", "subtype": "parent",
-      "feelings": {
-        "from": "Лена любит, но устала. Хочет, чтобы Мира была счастливее.",
-        "to": "Мира любит мать, но не всегда понимает её."
-      }
-    },
-    {
-      "id": "e_mira_lena_child",
-      "from": "mira", "to": "lena",
-      "label": "Дочь", "type": "family", "subtype": "child",
-      "feelings": {
-        "from": "Мира любит мать, но не всегда понимает её.",
-        "to": "Лена любит, но устала. Хочет, чтобы Мира была счастливее."
-      }
-    },
-    {
-      "id": "e_lena_tessa_parent",
-      "from": "lena", "to": "tessa",
-      "label": "Мать", "type": "family", "subtype": "parent",
-      "feelings": {
-        "from": "Лена терпеливо сносит характер Тессы, но переживает.",
-        "to": "Тесса любит мать, хоть и спорит постоянно."
-      }
-    },
-    {
-      "id": "e_tessa_lena_child",
-      "from": "tessa", "to": "lena",
-      "label": "Дочь", "type": "family", "subtype": "child",
-      "feelings": {
-        "from": "Тесса любит мать, хоть и спорит постоянно.",
-        "to": "Лена терпеливо сносит характер Тессы, но переживает."
-      }
-    },
-    {
-      "id": "e_orion_lena_spouse",
-      "from": "orion", "to": "lena",
-      "label": "Супруги", "type": "family", "subtype": "spouse",
-      "divorced": true,
-      "feelings": {
-        "from": "Орион жалеет о разводе, но не может вернуться.",
-        "to": "Лена устала от него. Не верит, что что-то изменится."
-      }
-    },
-    {
-      "id": "e_mira_tessa_sibling",
-      "from": "mira", "to": "tessa",
-      "label": "Сёстры", "type": "family", "subtype": "sibling",
-      "feelings": {
-        "from": "Мира любит Тессу, хоть и ссорится с ней постоянно.",
-        "to": "Тесса смотрит на Миру как на пример, хоть и не признаётся."
-      }
-    },
-    {
-      "id": "e_orion_vlad_sibling",
-      "from": "orion", "to": "vlad",
-      "label": "Братья", "type": "family", "subtype": "sibling",
-      "feelings": {
-        "from": "Орион помнит брата, но не рвётся к общению.",
-        "to": "Владислав скучает по брату, но слишком гордый."
-      }
-    },
-    {
-      "id": "e_nyx_raven_spouse",
-      "from": "nyx", "to": "raven",
-      "label": "Супруги", "type": "family", "subtype": "spouse",
-      "feelings": {
-        "from": "Никс видит в Рейвене опору, но не любовь.",
-        "to": "Рейвен предан ей до конца, хотя иногда сомневается."
-      }
-    },
-    {
-      "id": "e_mira_kael_rom",
-      "from": "mira", "to": "kael",
-      "label": "Возлюбленные", "type": "relationship", "subtype": "romantic",
-      "feelings": {
-        "from": "Мира чувствует к Каэлю тихую привязанность — как к человеку, рядом с которым можно молчать.",
-        "to": "Каэль влюблён, но боится это показать. Рядом с ней впервые за долгое время ему не лень жить."
-      }
-    },
-    {
-      "id": "e_mira_nyx_enemy",
-      "from": "mira", "to": "nyx",
-      "label": "Враги", "type": "relationship", "subtype": "enemy",
-      "feelings": {
-        "from": "Мира не понимает, чем заслужила такую ненависть, но защищаться будет.",
-        "to": "Никс видит в Мире угрозу и разрушение. Не простит."
-      }
-    },
-    {
-      "id": "e_kael_raven_enemy",
-      "from": "kael", "to": "raven",
-      "label": "Враги", "type": "relationship", "subtype": "enemy",
-      "feelings": {
-        "from": "Каэль тихо ненавидит Рейвена — за угрозы Мире.",
-        "to": "Рейвен считает Каэля помехой, но уважает его решимость."
-      }
-    },
-    {
-      "id": "e_tessa_kael_friend",
-      "from": "tessa", "to": "kael",
-      "label": "Друзья", "type": "relationship", "subtype": "friend",
-      "feelings": {
-        "from": "Тесса считает Каэля смешным и своим — как старшего брата.",
-        "to": "Каэль присматривает за Тессой, хотя никогда в этом не признается."
-      }
-    }
+    { "id": "e_orion_mira_parent", "from": "orion", "to": "mira", "label": "Отец", "type": "family", "subtype": "parent",
+      "feelings": { "from": "Орион чувствует вину за пропавшие годы. Хочет всё исправить, но не знает как.", "to": "Мира не может простить, но и не хочет терять снова.", "fromMood": "family", "toMood": "family" } },
+    { "id": "e_orion_tessa_parent", "from": "orion", "to": "tessa", "label": "Отец", "type": "family", "subtype": "parent",
+      "feelings": { "from": "Орион растерян — Тесса его почти не помнит.", "to": "Тесса относится проще, чем Мира. Ей просто любопытно.", "fromMood": "family", "toMood": "family" } },
+    { "id": "e_lena_mira_parent", "from": "lena", "to": "mira", "label": "Мать", "type": "family", "subtype": "parent",
+      "feelings": { "from": "Лена любит, но устала. Хочет, чтобы Мира была счастливее.", "to": "Мира любит мать, но не всегда понимает её.", "fromMood": "family", "toMood": "family" } },
+    { "id": "e_lena_tessa_parent", "from": "lena", "to": "tessa", "label": "Мать", "type": "family", "subtype": "parent",
+      "feelings": { "from": "Лена терпеливо сносит характер Тессы, но переживает.", "to": "Тесса любит мать, хоть и спорит постоянно.", "fromMood": "family", "toMood": "family" } },
+    { "id": "e_orion_lena_spouse", "from": "orion", "to": "lena", "label": "Супруги", "type": "family", "subtype": "spouse", "divorced": true,
+      "feelings": { "from": "Орион жалеет о разводе, но не может вернуться.", "to": "Лена устала от него. Не верит, что что-то изменится.", "fromMood": "family", "toMood": "neutral" } },
+    { "id": "e_mira_tessa_sibling", "from": "mira", "to": "tessa", "label": "Сёстры", "type": "family", "subtype": "sibling",
+      "feelings": { "from": "Мира любит Тессу, хоть и ссорится с ней постоянно.", "to": "Тесса смотрит на Миру как на пример, хоть и не признаётся.", "fromMood": "family", "toMood": "family" } },
+    { "id": "e_orion_vlad_sibling", "from": "orion", "to": "vlad", "label": "Братья", "type": "family", "subtype": "sibling",
+      "feelings": { "from": "Орион помнит брата, но не рвётся к общению.", "to": "Владислав скучает по брату, но слишком гордый.", "fromMood": "family", "toMood": "family" } },
+    { "id": "e_nyx_raven_spouse", "from": "nyx", "to": "raven", "label": "Супруги", "type": "family", "subtype": "spouse",
+      "feelings": { "from": "Никс видит в Рейвене опору, но не любовь.", "to": "Рейвен предан ей до конца, хотя иногда сомневается.", "fromMood": "family", "toMood": "romantic" } },
+
+    { "id": "e_mira_kael_rom", "from": "mira", "to": "kael", "label": "Возлюбленные", "type": "relationship", "subtype": "romantic",
+      "feelings": { "from": "Мира чувствует к Каэлю тихую привязанность — как к человеку, рядом с которым можно молчать.", "to": "Каэль влюблён, но боится это показать. Рядом с ней впервые за долгое время ему не лень жить.", "fromMood": "romantic", "toMood": "romantic" } },
+    { "id": "e_tessa_kael_friend", "from": "tessa", "to": "kael", "label": "Друзья", "type": "relationship", "subtype": "friend",
+      "feelings": { "from": "Тесса считает Каэля смешным и своим — как старшего брата.", "to": "Каэль присматривает за Тессой, хотя никогда в этом не признается.", "fromMood": "friend", "toMood": "friend" } },
+    { "id": "e_mira_nyx_enemy", "from": "mira", "to": "nyx", "label": "Враги", "type": "relationship", "subtype": "enemy",
+      "feelings": { "from": "Мира не понимает, чем заслужила такую ненависть, но защищаться будет.", "to": "Никс видит в Мире угрозу и разрушение. Не простит.", "fromMood": "enemy", "toMood": "enemy" } },
+    { "id": "e_kael_raven_enemy", "from": "kael", "to": "raven", "label": "Враги", "type": "relationship", "subtype": "enemy",
+      "feelings": { "from": "Каэль тихо ненавидит Рейвена — за угрозы Мире.", "to": "Рейвен считает Каэля помехой, но уважает его решимость.", "fromMood": "enemy", "toMood": "neutral" } }
   ],
   "gallery": [
     { "id": "g1", "src": "images/character-1.jpg", "caption": "Портрет Миры", "author": "NyxArt", "authorLink": "https://twitter.com/nyxart", "characters": ["mira"], "edges": [], "tags": ["universe-1"] },
