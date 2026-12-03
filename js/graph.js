@@ -7,26 +7,26 @@ const SPRING_LENGTH  = 220;
 const GRAVITY        = -250;
 
 const MOODS = {
-    love:           { label: 'Любовь',         color: '#ff4d6d' },
-    sympathy:       { label: 'Симпатия',       color: '#ff9ebb' },
-    respect:        { label: 'Уважение',       color: '#9d4edd' },
-    trust:          { label: 'Доверие',        color: '#4cc9f0' },
-    gratitude:      { label: 'Благодарность',  color: '#ffd60a' },
-    interest:       { label: 'Интерес',        color: '#ff8500' },
-    indifference:   { label: 'Равнодушие',     color: '#adb5bd' },
-    resentment:     { label: 'Обида',          color: '#b5838d' },
-    irritation:     { label: 'Раздражение',    color: '#e85d04' },
-    anger:          { label: 'Злость',         color: '#d00000' },
-    fear:           { label: 'Страх',          color: '#5a189a' },
-    disappointment: { label: 'Разочарование',  color: '#495057' }
+    love:           { label: 'Любовь',         color: '#a63551' },
+    sympathy:       { label: 'Симпатия',       color: '#c9748c' },
+    respect:        { label: 'Уважение',       color: '#7a5a8a' },
+    trust:          { label: 'Доверие',        color: '#4a7a8a' },
+    gratitude:      { label: 'Благодарность',  color: '#b8922a' },
+    interest:       { label: 'Интерес',        color: '#b8702a' },
+    indifference:   { label: 'Равнодушие',     color: '#8a7a62' },
+    resentment:     { label: 'Обида',          color: '#9a6d6d' },
+    irritation:     { label: 'Раздражение',    color: '#b85a2a' },
+    anger:          { label: 'Злость',         color: '#8a2a2a' },
+    fear:           { label: 'Страх',          color: '#4a3a5a' },
+    disappointment: { label: 'Разочарование',  color: '#5a5550' }
 };
 
-const FAMILY_ACTIVE = '#4a90d9';
-const FAMILY_INACTIVE = '#8888a0';
+const FAMILY_ACTIVE = '#3a6a9a';
+const FAMILY_INACTIVE = '#9a8a72';
 
 const GROUPS = {
     family:        { label: 'Родословная', dot: FAMILY_ACTIVE },
-    relationships: { label: 'Отношения',   dot: '#e9459d' }
+    relationships: { label: 'Отношения',   dot: '#9b3a2f' }
 };
 
 const visibleGroups = new Set(['relationships']);
@@ -54,7 +54,6 @@ function showPopup(html, x, y) {
     currentPopup = popup;
 }
 
-// ⚡ Добавлен targetName — чтобы было понятно, К КОМУ чувство
 function feelingBlock(person, mood, text, targetName) {
     const m = MOODS[mood] || MOODS.indifference;
     const targetStr = targetName ? `<span style="color:var(--muted);font-weight:normal"> → ${targetName}</span>` : '';
@@ -87,7 +86,6 @@ function relationLine(orig, fromN, toN) {
     return text ? `<div class="popup-relation">${text}</div>` : '';
 }
 
-// -------- ГЕНЕРАЦИЯ ЛИНИЙ --------
 function makeVisualEdges(data, visible) {
     const result = [];
     const seenSym = new Set();
@@ -111,7 +109,6 @@ function makeVisualEdges(data, visible) {
         else if (showRel) mode = 'emotional';
         else return;
 
-        // РЕЖИМ РОДОСЛОВНАЯ
         if (mode === 'family') {
             const active = e.contact !== 'no';
             const color = active ? FAMILY_ACTIVE : FAMILY_INACTIVE;
@@ -126,14 +123,13 @@ function makeVisualEdges(data, visible) {
                 label: e.label || '',
                 arrows, dashes, width,
                 color: { color, highlight: color, hover: color },
-                font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
+                font: { color: '#7a6a52', size: 12, strokeWidth: 0 },
                 smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
                 _origEdge: e, _mode: 'family', _groupId: 'family', _origColor: color
             });
             return;
         }
 
-        // РЕЖИМ ЭМОЦИИ
         const fm = e.feelings?.fromMood || defaultMood(e);
         const tm = e.feelings?.toMood || fm;
 
@@ -144,7 +140,7 @@ function makeVisualEdges(data, visible) {
                 label: m.label,
                 arrows: 'none', width: 2,
                 color: { color: m.color, highlight: m.color, hover: m.color },
-                font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
+                font: { color: '#7a6a52', size: 12, strokeWidth: 0 },
                 smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships', _origColor: m.color
             });
@@ -158,7 +154,7 @@ function makeVisualEdges(data, visible) {
                 arrows: { to: { enabled: true, scaleFactor: 0.9 } },
                 width: 2,
                 color: { color: mf.color, highlight: mf.color, hover: mf.color },
-                font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
+                font: { color: '#7a6a52', size: 11, strokeWidth: 0 },
                 smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
                 _side: 'from', _origColor: mf.color
@@ -169,7 +165,7 @@ function makeVisualEdges(data, visible) {
                 arrows: { to: { enabled: true, scaleFactor: 0.9 } },
                 width: 2,
                 color: { color: mt.color, highlight: mt.color, hover: mt.color },
-                font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
+                font: { color: '#7a6a52', size: 11, strokeWidth: 0 },
                 smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
                 _side: 'to', _origColor: mt.color
@@ -180,7 +176,6 @@ function makeVisualEdges(data, visible) {
     return result;
 }
 
-// -------- HTML ПОПАПА ДЛЯ СВЯЗИ --------
 function buildEdgePopup(visEdge, data) {
     const orig = visEdge._origEdge;
     const fromN = data.nodes.find(n => n.id === orig.from);
@@ -206,14 +201,13 @@ function buildEdgePopup(visEdge, data) {
             ? `<div class="feelings">${feelingBlock(toN, tm, orig.feelings.to, fromN.label)}</div>`
             : `<p>${orig.title || ''}</p>`;
     } else {
-        // Если включена родословная (одна структурная линия) или чувства одинаковые
         const isDirected = orig.subtype === 'parent';
         const arrow = isDirected ? '→' : '↔';
-        
+
         title = hasFeelings
             ? `${fromN.label} ${arrow} ${toN.label}`
             : (orig.label || 'Связь');
-            
+
         contentHTML = hasFeelings
             ? `<div class="feelings">
                 ${feelingBlock(fromN, fm, orig.feelings.from, toN.label)}
@@ -226,7 +220,7 @@ function buildEdgePopup(visEdge, data) {
     const galleryHTML = imgs.length ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
             ${imgs.map(i =>
-                `<img src="${i.src}" style="width:80px;height:80px;object-fit:cover;border-radius:6px">`
+                `<img src="${i.src}" style="width:80px;height:80px;object-fit:cover;border-radius:2px;border:2px solid #fdfaf0;box-shadow:0 1px 3px rgba(80,55,25,0.15)">`
             ).join('')}
         </div>` : '';
 
@@ -242,7 +236,7 @@ fetch('data.json')
             return {
                 id: n.id, label: n.label, image: n.image,
                 shape: 'image', size: 35, borderWidth: 2,
-                color: { border: '#e94560' },
+                color: { border: '#9b3a2f' },
                 x: Math.cos(angle) * INITIAL_RADIUS,
                 y: Math.sin(angle) * INITIAL_RADIUS
             };
@@ -265,7 +259,7 @@ fetch('data.json')
                 solver: 'forceAtlas2Based'
             },
             interaction: { hover: true, dragNodes: true, dragView: true, zoomView: true },
-            nodes: { font: { color: '#eaeaea', size: 14 } }
+            nodes: { font: { color: '#2e2418', size: 14 } }
         });
 
         network.once('stabilized', () => {
@@ -291,7 +285,7 @@ fetch('data.json')
                 const galleryHTML = imgs.length ? `
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
                         ${imgs.slice(0, 4).map(i =>
-                            `<img src="${i.src}" style="width:60px;height:60px;object-fit:cover;border-radius:6px">`
+                            `<img src="${i.src}" style="width:60px;height:60px;object-fit:cover;border-radius:2px;border:2px solid #fdfaf0;box-shadow:0 1px 3px rgba(80,55,25,0.15)">`
                         ).join('')}
                     </div>` : '';
 
@@ -336,7 +330,7 @@ function highlightNode(nodeId, data) {
     })));
     edges.update(edges.get().map(e => {
         const involved = e._origEdge.from === nodeId || e._origEdge.to === nodeId;
-        const c = involved ? e._origColor : 'rgba(45,58,86,0.12)';
+        const c = involved ? e._origColor : 'rgba(120,95,60,0.15)';
         return { id: e.id, color: { color: c, highlight: c, hover: c } };
     }));
 }
@@ -350,7 +344,7 @@ function highlightEdge(visEdgeId) {
     })));
     edges.update(edges.get().map(e => {
         const isThis = e.id === visEdgeId || e._origEdge.id === visEdge._origEdge.id;
-        const c = isThis ? e._origColor : 'rgba(45,58,86,0.12)';
+        const c = isThis ? e._origColor : 'rgba(120,95,60,0.15)';
         return { id: e.id, color: { color: c, highlight: c, hover: c } };
     }));
 }
