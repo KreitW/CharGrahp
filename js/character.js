@@ -218,6 +218,17 @@ function initFamilyTree(data, selfId) {
     const container = document.getElementById('family-tree-section');
     if (!container) return;
 
+    // ======================================================
+    //              НАСТРОЙКА ДЕРЕВА
+    // ======================================================
+    const TREE_H_STEP      = 260;   // шаг между узлами по горизонтали (было 180)
+    const TREE_Y_LEVEL_1   = 260;   // Y-координата среднего уровня (я + братья/сёстры)
+    const TREE_Y_LEVEL_2   = 520;   // Y-координата уровня детей
+    const TREE_NODE_SIZE   = 30;    // радиус узла в пикселях
+    const TREE_EDGE_WIDTH  = 4;     // толщина линии (толще = легче попасть)
+    const TREE_ARROW_SCALE = 1.4;   // размер стрелки на линии «родитель → ребёнок»
+    // ======================================================
+
     const familyEdges = data.edges.filter(e => e.type === 'family');
 
     const parents = familyEdges
@@ -262,12 +273,13 @@ function initFamilyTree(data, selfId) {
 
     const treeNodes = [];
     const treeEdges = [];
-    const SP = 180;
     const parentPositions = {};
 
+    // верхний уровень — родители
     allParents.forEach((pid, i) => {
-        parentPositions[pid] = (i - (allParents.length - 1) / 2) * SP;
+        parentPositions[pid] = (i - (allParents.length - 1) / 2) * TREE_H_STEP;
     });
+    // дяди/тёти — рядом со своим sibling-родителем
     uncles.forEach(uid => {
         const sibEdge = familyEdges.find(e =>
             e.subtype === 'sibling' && (e.from === uid || e.to === uid) &&
@@ -277,7 +289,7 @@ function initFamilyTree(data, selfId) {
             const parentId = sibEdge.from === uid ? sibEdge.to : sibEdge.from;
             const parentX = parentPositions[parentId] || 0;
             const dir = parentX <= 0 ? -1 : 1;
-            parentPositions[uid] = parentX + dir * SP;
+            parentPositions[uid] = parentX + dir * TREE_H_STEP;
         }
     });
 
@@ -286,61 +298,62 @@ function initFamilyTree(data, selfId) {
         if (!p) return;
         treeNodes.push({
             id: pid, label: p.label, image: p.image,
-            shape: 'circularImage', size: 30,
+            shape: 'circularImage', size: TREE_NODE_SIZE,
             x: parentPositions[pid], y: 0,
             font: { color: '#eaeaea', size: 12 },
             borderWidth: 2, color: { border: '#2d3a56' }
         });
     });
 
+    // средний уровень — я, братья/сёстры, супруг(а)
     const level1 = [...siblings];
     level1.splice(Math.floor(level1.length / 2), 0, selfId);
     if (selfSpouses.length) {
         const selfIdx = level1.indexOf(selfId);
         level1.splice(selfIdx + 1, 0, ...selfSpouses);
     }
-    const level1Start = -((level1.length - 1) * SP) / 2;
+    const level1Start = -((level1.length - 1) * TREE_H_STEP) / 2;
     level1.forEach((pid, i) => {
         const p = data.nodes.find(n => n.id === pid);
         if (!p) return;
         treeNodes.push({
             id: pid, label: p.label, image: p.image,
-            shape: 'circularImage', size: 30,
-            x: level1Start + i * SP, y: 230,
+            shape: 'circularImage', size: TREE_NODE_SIZE,
+            x: level1Start + i * TREE_H_STEP, y: TREE_Y_LEVEL_1,
             font: { color: '#eaeaea', size: 12 },
             borderWidth: pid === selfId ? 3 : 2,
             color: { border: pid === selfId ? '#e94560' : '#2d3a56' }
         });
     });
 
+    // нижний уровень — дети
     if (children.length > 0) {
-        const level2Start = -((children.length - 1) * SP) / 2;
+        const level2Start = -((children.length - 1) * TREE_H_STEP) / 2;
         children.forEach((pid, i) => {
             const p = data.nodes.find(n => n.id === pid);
             if (!p) return;
             treeNodes.push({
                 id: pid, label: p.label, image: p.image,
-                shape: 'circularImage', size: 30,
-                x: level2Start + i * SP, y: 460,
+                shape: 'circularImage', size: TREE_NODE_SIZE,
+                x: level2Start + i * TREE_H_STEP, y: TREE_Y_LEVEL_2,
                 font: { color: '#eaeaea', size: 12 },
                 borderWidth: 2, color: { border: '#2d3a56' }
             });
         });
     }
 
-    // ⚡ цвет фиксированный во всех состояниях — без серого на hover
     const solidColor = (c) => ({ color: c, highlight: c, hover: c });
 
     const placed = new Set(treeNodes.map(n => n.id));
     familyEdges.forEach(e => {
         if (!placed.has(e.from) || !placed.has(e.to)) return;
-        // стрелка "родитель → ребёнок" — только в направлении parent
+
         if (e.subtype === 'parent') {
             treeEdges.push({
                 id: e.id, from: e.from, to: e.to,
-                arrows: { to: { enabled: true, scaleFactor: 0.7 } },
+                arrows: { to: { enabled: true, scaleFactor: TREE_ARROW_SCALE } },
                 color: solidColor('#4a90d9'),
-                width: 2
+                width: TREE_EDGE_WIDTH
             });
         } else if (e.subtype === 'spouse') {
             const c = e.divorced ? '#8888a0' : '#e9459d';
@@ -349,7 +362,7 @@ function initFamilyTree(data, selfId) {
                 arrows: 'none',
                 dashes: e.divorced ? [6, 6] : false,
                 color: solidColor(c),
-                width: e.divorced ? 2 : 3
+                width: e.divorced ? TREE_EDGE_WIDTH - 1 : TREE_EDGE_WIDTH
             });
         } else if (e.subtype === 'sibling') {
             treeEdges.push({
@@ -357,7 +370,7 @@ function initFamilyTree(data, selfId) {
                 arrows: 'none',
                 dashes: [4, 6],
                 color: solidColor('#4a90d9'),
-                width: 1.5
+                width: TREE_EDGE_WIDTH - 1
             });
         }
     });
@@ -378,10 +391,11 @@ function initFamilyTree(data, selfId) {
             selectEdges: false,
             selectNodes: false
         },
-        nodes: { shape: 'circularImage', size: 30 },
+        nodes: { shape: 'circularImage', size: TREE_NODE_SIZE },
         edges: {
             smooth: { enabled: true, type: 'continuous', roundness: 0.3 },
-            selectionWidth: 0
+            selectionWidth: 0,
+            hoverWidth: 0
         }
     });
 
@@ -389,7 +403,6 @@ function initFamilyTree(data, selfId) {
         if (networkFamily) networkFamily.fit({ animation: false, maxZoomLevel: 1.1 });
     }, 100);
 
-    // ⚡ клики: узел → попап, ребро → попап с чувствами
     networkFamily.on('click', function (p) {
         const rect = ftContainer.getBoundingClientRect();
         const clickX = rect.left + p.pointer.DOM.x;
@@ -446,7 +459,6 @@ function initFamilyTree(data, selfId) {
         }
     });
 
-    // закрытие попапа по клику вне дерева
     document.addEventListener('click', (e) => {
         const popup = document.querySelector('.tree-popup');
         if (popup && !popup.contains(e.target) && !ftContainer.contains(e.target)) {
