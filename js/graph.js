@@ -4,7 +4,7 @@ let appData = null;
 
 // ============ РАССТОЯНИЯ ============
 const INITIAL_RADIUS = 300;
-const SPRING_LENGTH  = 220;
+const SPRING_LENGTH  = 200;
 const GRAVITY        = -250;
 // ====================================
 
