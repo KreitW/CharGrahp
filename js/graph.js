@@ -1,5 +1,6 @@
 let network, nodes, edges, container;
 let currentPopup = null;
+let appData = null;
 
 // ============ РАССТОЯНИЯ ============
 const INITIAL_RADIUS = 300;
@@ -9,7 +10,7 @@ const GRAVITY        = -250;
 
 // ============ ПАЛИТРА ЭМОЦИЙ ============
 const MOODS = {
-    family:   { label: 'Семья',      color: '#4a90d9' },
+    family:   { label: 'Семья',      color: '#e9b949' },
     romantic: { label: 'Романтика',  color: '#e9459d' },
     friend:   { label: 'Дружба',     color: '#4ecc8a' },
     enemy:    { label: 'Вражда',     color: '#cc4444' },
@@ -17,81 +18,20 @@ const MOODS = {
     other:    { label: 'Другое',     color: '#b39ddb' }
 };
 
+// цвет для режима "родословная" — тёмно-синий, не путается с эмоциями
+const FAMILY_COLOR = '#4a6fa5';
+
 const GROUPS = {
-    family:        { label: 'Родословная', dot: '#4a90d9' },
+    family:        { label: 'Родословная', dot: FAMILY_COLOR },
     relationships: { label: 'Отношения',   dot: '#e9459d' }
 };
-const visibleGroups = new Set(Object.keys(GROUPS));
+
+// ⚡ родословная выключена по умолчанию
+const visibleGroups = new Set(['relationships']);
 
 function defaultMood(e) {
     if (e.type === 'family') return 'family';
     return e.subtype || 'other';
-}
-
-// строит визуальные рёбра (с учётом раздвоения на две кривые)
-function makeVisualEdges(data) {
-    const result = [];
-    const seenSym = new Set();
-
-    data.edges.forEach(e => {
-        if (e.subtype === 'child') return;
-
-        if (e.subtype === 'sibling' || e.subtype === 'spouse') {
-            const key = [e.from, e.to].sort().join('|') + '|' + e.subtype;
-            if (seenSym.has(key)) return;
-            seenSym.add(key);
-        }
-
-        const fm = e.feelings?.fromMood || defaultMood(e);
-        const tm = e.feelings?.toMood   || fm;
-        const isSym = e.subtype === 'sibling' || e.subtype === 'spouse';
-        const group = e.type === 'family' ? 'family' : 'relationships';
-
-        if (fm === tm) {
-            const c = (MOODS[fm] || MOODS.other).color;
-            result.push({
-                id: e.id,
-                from: e.from, to: e.to,
-                label: e.label || '',
-                arrows: isSym ? 'none' : { to: { enabled: true, scaleFactor: 0.9 } },
-                color: { color: c, highlight: c, hover: c },
-                font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
-                smooth: { enabled: true, type: 'continuous', roundness: 0 },
-                _origEdge: e, _group: group, _mood: fm, _side: 'both',
-                _origColor: c
-            });
-        } else {
-            const cf = (MOODS[fm] || MOODS.other).color;
-            const ct = (MOODS[tm] || MOODS.other).color;
-
-            // from → to (цвет from)
-            result.push({
-                id: e.id + '|fm',
-                from: e.from, to: e.to,
-                label: '',
-                arrows: isSym ? 'none' : { to: { enabled: true, scaleFactor: 0.9 } },
-                color: { color: cf, highlight: cf, hover: cf },
-                font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
-                smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
-                _origEdge: e, _group: group, _mood: fm, _side: 'from',
-                _origColor: cf
-            });
-            // to → from (цвет to)
-            result.push({
-                id: e.id + '|tm',
-                from: e.to, to: e.from,
-                label: '',
-                arrows: isSym ? 'none' : { to: { enabled: true, scaleFactor: 0.9 } },
-                color: { color: ct, highlight: ct, hover: ct },
-                font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
-                smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
-                _origEdge: e, _group: group, _mood: tm, _side: 'to',
-                _origColor: ct
-            });
-        }
-    });
-
-    return result;
 }
 
 function hidePopup() {
@@ -129,9 +69,120 @@ function feelingBlock(person, mood, text) {
     `;
 }
 
+// ---------- ГЕНЕРАЦИЯ ВИЗУАЛЬНЫХ РЁБЕР ----------
+function makeVisualEdges(data, visible) {
+    const result = [];
+    const seenSym = new Set();
+    const showFamily = visible.has('family');
+    const showRel = visible.has('relationships');
+
+    data.edges.forEach(e => {
+        if (e.subtype === 'child') return;
+
+        const isFamilyStructure = e.type === 'family' &&
+            ['parent', 'spouse', 'sibling'].includes(e.subtype);
+
+        // дедупликация симметричных связей
+        if (e.subtype === 'sibling' || e.subtype === 'spouse') {
+            const key = [e.from, e.to].sort().join('|') + '|' + e.subtype;
+            if (seenSym.has(key)) return;
+            seenSym.add(key);
+        }
+
+        // ⚡ выбор режима: родословная > эмоции
+        let mode;
+        if (isFamilyStructure && showFamily) mode = 'family';
+        else if (showRel) mode = 'emotional';
+        else return;
+
+        if (mode === 'family') {
+            let arrows = 'none';
+            let dashes = false;
+            let width = 3;
+
+            if (e.subtype === 'parent') {
+                arrows = { to: { enabled: true, scaleFactor: 0.9 } };
+            } else if (e.subtype === 'spouse') {
+                if (e.divorced) { dashes = [6, 6]; width = 2; }
+            } else if (e.subtype === 'sibling') {
+                dashes = [4, 6];
+                width = 2;
+            }
+
+            result.push({
+                id: e.id,
+                from: e.from, to: e.to,
+                label: e.label || '',
+                arrows, dashes, width,
+                color: { color: FAMILY_COLOR, highlight: FAMILY_COLOR, hover: FAMILY_COLOR },
+                font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
+                smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
+                _origEdge: e, _mode: 'family', _groupId: 'family',
+                _origColor: FAMILY_COLOR
+            });
+        } else {
+            const fm = e.feelings?.fromMood || defaultMood(e);
+            const tm = e.feelings?.toMood || fm;
+
+            if (fm === tm) {
+                // ⚡ одинаковые эмоции — одна линия БЕЗ стрелок (взаимно)
+                const c = (MOODS[fm] || MOODS.other).color;
+                result.push({
+                    id: e.id,
+                    from: e.from, to: e.to,
+                    label: e.label || '',
+                    arrows: 'none',
+                    width: 2,
+                    color: { color: c, highlight: c, hover: c },
+                    font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
+                    smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
+                    _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
+                    _origColor: c
+                });
+            } else {
+                // ⚡ разные эмоции — две кривые, каждая СО СТРЕЛКОЙ
+                const cf = (MOODS[fm] || MOODS.other).color;
+                const ct = (MOODS[tm] || MOODS.other).color;
+
+                // from → to (чувство fromMood, стрелка к to)
+                result.push({
+                    id: e.id + '|fm',
+                    from: e.from, to: e.to,
+                    label: '',
+                    arrows: { to: { enabled: true, scaleFactor: 0.9 } },
+                    width: 2,
+                    color: { color: cf, highlight: cf, hover: cf },
+                    font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
+                    smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
+                    _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
+                    _side: 'from', _origColor: cf
+                });
+                // to → from (чувство toMood, стрелка к from)
+                result.push({
+                    id: e.id + '|tm',
+                    from: e.to, to: e.from,
+                    label: '',
+                    arrows: { to: { enabled: true, scaleFactor: 0.9 } },
+                    width: 2,
+                    color: { color: ct, highlight: ct, hover: ct },
+                    font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
+                    smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
+                    _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
+                    _side: 'to', _origColor: ct
+                });
+            }
+        }
+    });
+
+    return result;
+}
+
+// ---------- ЗАГРУЗКА ----------
 fetch('data.json')
     .then(r => r.json())
     .then(data => {
+        appData = data;
+
         nodes = new vis.DataSet(data.nodes.map((n, i) => {
             const angle = (2 * Math.PI * i) / data.nodes.length - Math.PI / 2;
             return {
@@ -143,7 +194,7 @@ fetch('data.json')
             };
         }));
 
-        edges = new vis.DataSet(makeVisualEdges(data));
+        edges = new vis.DataSet(makeVisualEdges(data, visibleGroups));
 
         container = document.getElementById('network-container');
 
@@ -248,6 +299,16 @@ fetch('data.json')
     .catch(err => console.error('Ошибка загрузки:', err));
 
 
+// ---------- ПЕРЕСБОРКА ПРИ СМЕНЕ ФИЛЬТРА ----------
+function rebuildEdges() {
+    if (!appData) return;
+    hidePopup();
+    const newEdges = makeVisualEdges(appData, visibleGroups);
+    edges.clear();
+    edges.add(newEdges);
+    resetHighlight();
+}
+
 // ---------- ПОДСВЕТКА ----------
 function highlightNode(nodeId, data) {
     const connected = [nodeId];
@@ -261,10 +322,7 @@ function highlightNode(nodeId, data) {
     edges.update(edges.get().map(e => {
         const involved = e._origEdge.from === nodeId || e._origEdge.to === nodeId;
         const c = involved ? e._origColor : 'rgba(45,58,86,0.12)';
-        return {
-            id: e.id,
-            color: { color: c, highlight: c, hover: c }
-        };
+        return { id: e.id, color: { color: c, highlight: c, hover: c } };
     }));
 }
 
@@ -278,10 +336,7 @@ function highlightEdge(visEdgeId) {
     edges.update(edges.get().map(e => {
         const isThis = e.id === visEdgeId || e._origEdge.id === visEdge._origEdge.id;
         const c = isThis ? e._origColor : 'rgba(45,58,86,0.12)';
-        return {
-            id: e.id,
-            color: { color: c, highlight: c, hover: c }
-        };
+        return { id: e.id, color: { color: c, highlight: c, hover: c } };
     }));
 }
 
@@ -293,14 +348,14 @@ function resetHighlight() {
     }));
 }
 
-// ---------- ФИЛЬТРЫ + ЛЕГЕНДА ----------
+// ---------- ПАНЕЛЬ ----------
 function buildTypePanel() {
     const panel = document.getElementById('type-panel');
     if (!panel) return;
 
     const filtersHTML = Object.keys(GROUPS).map(key => `
         <label class="type-toggle">
-            <input type="checkbox" checked data-cat="${key}">
+            <input type="checkbox" ${visibleGroups.has(key) ? 'checked' : ''} data-cat="${key}">
             <span class="color-dot" style="background:${GROUPS[key].dot}"></span>
             ${GROUPS[key].label}
         </label>
@@ -317,7 +372,7 @@ function buildTypePanel() {
         <div class="panel-title">Показать</div>
         ${filtersHTML}
         <div class="panel-sep"></div>
-        <div class="panel-title">Эмоции</div>
+        <div class="panel-title">Цвета чувств</div>
         <div class="legend-list">${legendHTML}</div>
     `;
 
@@ -325,14 +380,7 @@ function buildTypePanel() {
         cb.addEventListener('change', () => {
             if (cb.checked) visibleGroups.add(cb.dataset.cat);
             else visibleGroups.delete(cb.dataset.cat);
-            applyEdgeFilter();
+            rebuildEdges();
         });
     });
-}
-
-function applyEdgeFilter() {
-    edges.update(edges.get().map(e => ({
-        id: e.id,
-        hidden: !visibleGroups.has(e._group)
-    })));
 }
