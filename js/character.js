@@ -1,9 +1,13 @@
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
 
+let allGalleryData = [];
+
 fetch('data.json')
     .then(r => r.json())
     .then(data => {
+        allGalleryData = data.gallery || [];
+
         const profile = document.getElementById('profile');
         const node = data.nodes.find(n => n.id === id);
 
@@ -23,25 +27,24 @@ fetch('data.json')
 
         // ---- галерея ----
         const myEdgeIds = connections.map(e => e.id);
-        const myImages = (data.gallery || []).filter(g =>
+        const myImages = allGalleryData.filter(g =>
             (g.characters || []).includes(id) ||
             (g.edges || []).some(eid => myEdgeIds.includes(eid))
         );
 
-        // ---- HTML ----
-        const tagsHTML = (node.tags || []).map(t =>
-            `<span class="tag-chip active" style="cursor:default">${labels[t] || t}</span>`
-        ).join(' ');
+        // ---- плашка "Основное" ----
+        const infoHTML = renderInfoPlate(node, labels);
 
+        // ---- связи ----
         const connectionsHTML = connections.map(edge => {
             const otherId = edge.from === id ? edge.to : edge.from;
             const other = data.nodes.find(n => n.id === otherId);
             const otherName = other ? other.label : otherId;
-            const edgeImages = (data.gallery || []).filter(g => (g.edges || []).includes(edge.id));
+            const edgeImages = allGalleryData.filter(g => (g.edges || []).includes(edge.id));
             const edgeGalleryHTML = edgeImages.length ? `
                 <div class="edge-gallery">
                     ${edgeImages.map(img => `
-                        <figure>
+                        <figure data-gid="${img.id}">
                             <img src="${img.src}" alt="${img.caption || ''}">
                             <figcaption>${img.caption || ''}</figcaption>
                         </figure>
@@ -58,25 +61,29 @@ fetch('data.json')
             `;
         }).join('') || '<p style="color:var(--muted)">Связи не найдены.</p>';
 
+        // ---- галерея ----
         const galleryHTML = myImages.length ? `
             <div class="gallery">
                 ${myImages.map(img => `
-                    <figure>
+                    <figure data-gid="${img.id}">
                         <img src="${img.src}" alt="${img.caption || ''}">
                         <figcaption>${img.caption || ''}</figcaption>
+                        ${img.author ? `<div class="thumb-author">🎨 ${img.author}</div>` : ''}
                     </figure>
                 `).join('')}
             </div>
         ` : '<p style="color:var(--muted)">Картинок пока нет.</p>';
 
+        // ---- собираем всё ----
         profile.innerHTML = `
             <div class="left">
                 <img src="${node.image}" alt="${node.label}" onerror="this.style.display='none'">
-                <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">${tagsHTML}</div>
             </div>
             <div class="right">
                 <h1>${node.label}</h1>
                 <div class="description">${node.description || ''}</div>
+
+                ${infoHTML}
 
                 <div class="family-section">
                     <h2>Родословная</h2>
@@ -94,7 +101,44 @@ fetch('data.json')
                 </div>
             </div>
         `;
+
+        // ---- клики по галерее ----
+        document.querySelectorAll('[data-gid]').forEach(el => {
+            el.addEventListener('click', () => {
+                const img = allGalleryData.find(g => g.id === el.dataset.gid);
+                if (img) openLightbox(img);
+            });
+        });
     });
+
+
+// ---------- ПЛАШКА "ОСНОВНОЕ" ----------
+function renderInfoPlate(node, labels) {
+    const info = node.info || {};
+    const tags = node.tags || [];
+
+    const rowsHTML = Object.entries(info).map(([k, v]) => `
+        <div class="info-row">
+            <span class="info-key">${k}</span>
+            <span class="info-val">${v}</span>
+        </div>
+    `).join('');
+
+    const tagsHTML = tags.length ? `
+        <div class="info-tags">
+            ${tags.map(t => `<span class="tag-chip active" style="cursor:default">${labels[t] || t}</span>`).join('')}
+        </div>` : '';
+
+    if (!rowsHTML && !tagsHTML) return '';
+
+    return `
+        <div class="info-plate">
+            <h2>Основное</h2>
+            <div class="info-rows">${rowsHTML}</div>
+            ${tagsHTML}
+        </div>
+    `;
+}
 
 
 // ---------- РОДОСЛОВНАЯ ----------
@@ -114,7 +158,6 @@ function buildFamily(data, id) {
         .filter(e => e.subtype === 'spouse' && (e.from === id || e.to === id))
         .map(e => e.from === id ? e.to : e.from);
 
-    // дяди/тёти — siblings родителей
     const uncles = [];
     parents.forEach(pid => {
         familyEdges.forEach(e => {
@@ -156,3 +199,51 @@ function renderFamily(family, data) {
 
     return html || '<p style="color:var(--muted)">Родственные связи не заданы.</p>';
 }
+
+
+// ---------- ЛАЙТБОКС ----------
+function openLightbox(img) {
+    const lb = document.getElementById('lightbox');
+    const lbImg = lb.querySelector('.lightbox-img');
+    const lbCaption = lb.querySelector('.lb-caption');
+    const lbAuthor = lb.querySelector('.lb-author');
+    const lbDownload = lb.querySelector('.lb-download');
+
+    lbImg.src = img.src;
+    lbImg.alt = img.caption || '';
+    lbCaption.textContent = img.caption || '';
+
+    if (img.author) {
+        if (img.authorLink) {
+            lbAuthor.innerHTML = `🎨 Автор: <a href="${img.authorLink}" target="_blank" rel="noopener">${img.author}</a>`;
+        } else {
+            lbAuthor.textContent = `🎨 Автор: ${img.author}`;
+        }
+    } else {
+        lbAuthor.textContent = '';
+    }
+
+    // Имя файла для скачивания
+    const ext = (img.src.split('.').pop() || 'jpg').split('?')[0];
+    const safeName = (img.caption || 'image').replace(/[^\wа-яёА-ЯЁ]+/g, '_');
+    lbDownload.href = img.src;
+    lbDownload.download = `${safeName}.${ext}`;
+
+    lb.classList.add('open');
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+}
+
+// Закрытие: крестик, ESC, клик по фону
+document.getElementById('lightbox').addEventListener('click', e => {
+    if (e.target.id === 'lightbox' ||
+        e.target.classList.contains('lightbox-close')) {
+        closeLightbox();
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+});
