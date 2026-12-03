@@ -2,8 +2,8 @@ let network, nodes, edges, container;
 let currentPopup = null;
 
 // ============ НАСТРОЙКА РАССТОЯНИЙ ============
-const INITIAL_RADIUS = 400;
-const SPRING_LENGTH  = 200;
+const INITIAL_RADIUS = 300;
+const SPRING_LENGTH  = 150;
 const GRAVITY        = -250;
 // ===============================================
 
