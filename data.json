@@ -137,7 +137,7 @@
           "title": "Ориентация",
           "icons": [
             {
-              "src": "images/icons/flags/Straight_Ally_flag.svg",
+              "src": "images/Icons/Flags/Straight_Ally_flag.png",
               "title": "Бисексуалка",
               "label": "Би"
             }
@@ -147,12 +147,12 @@
           "title": "Эннеаграмма",
           "icons": [
             {
-              "src": "images/icons/enn/0-CHIBI-C-2.png",
+              "src": "images/Icons/Enn/0-CHIBI-C-2.png",
               "title": "Тип 4 — Индивидуалист",
               "label": "4"
             },
             {
-              "src": "images/icons/enn/0-CHIBI-C-3.png",
+              "src": "images/Icons/Enn/0-CHIBI-C-3.png",
               "title": "Крыло 5 — Исследователь",
               "label": "w5"
             }
@@ -162,17 +162,17 @@
           "title": "Тритип",
           "icons": [
             {
-              "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
+              "src": "images/Icons/Enn/1.2-CHIBI-OG-SX2.png",
               "title": "Сердце",
               "label": "4"
             },
             {
-              "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
+              "src": "images/Icons/Enn/1.5-CHIBI-OG-SX5.png",
               "title": "Голова",
               "label": "6"
             },
             {
-              "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
+              "src": "images/Icons/Enn/1.9-CHIBI-OG-SO9.png",
               "title": "Тело",
               "label": "8"
             }
