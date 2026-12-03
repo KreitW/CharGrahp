@@ -7,11 +7,10 @@ fetch('data.json')
         allNodes = data.nodes;
         const labels = data.tagLabels || {};
 
-        // Собираем все уникальные теги
+        // все уникальные теги
         const allTags = new Set();
         allNodes.forEach(n => (n.tags || []).forEach(t => allTags.add(t)));
 
-        // Строим чипы фильтров
         const filtersBox = document.getElementById('tag-filters');
         allTags.forEach(tag => {
             const chip = document.createElement('button');
@@ -31,14 +30,13 @@ fetch('data.json')
             filtersBox.appendChild(chip);
         });
 
-        // Поиск
         document.getElementById('search').addEventListener('input', render);
 
-        // Сброс
         document.getElementById('clear-filters').addEventListener('click', () => {
             document.getElementById('search').value = '';
             selectedTags.clear();
-            document.querySelectorAll('.tag-chip.active').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tag-chip.active')
+                .forEach(c => c.classList.remove('active'));
             render();
         });
 
@@ -51,9 +49,7 @@ function render() {
     list.innerHTML = '';
 
     const filtered = allNodes.filter(node => {
-        // Поиск по имени
         if (q && !node.label.toLowerCase().includes(q)) return false;
-        // Все выбранные теги должны быть у персонажа (AND)
         if (selectedTags.size > 0) {
             const nodeTags = node.tags || [];
             for (const t of selectedTags) {
@@ -71,6 +67,7 @@ function render() {
     filtered.forEach(node => {
         const shortDesc = (node.description || '').slice(0, 120);
         const ellipsis = (node.description || '').length > 120 ? '…' : '';
+
         const row = document.createElement('div');
         row.className = 'character-row';
         row.innerHTML = `
