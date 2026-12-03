@@ -424,7 +424,10 @@ function initFamilyTree(data, selfId) {
         svg += `<g class="ft-node" data-id="${pid}">
             <image href="${n.image}" x="${p.x - NODE_R}" y="${p.y - NODE_R}" width="${NODE_D}" height="${NODE_D}" clip-path="url(#ft-clip-${pid})" preserveAspectRatio="xMidYMid slice"/>
             <circle cx="${p.x}" cy="${p.y}" r="${NODE_R}" fill="none" stroke="${bc}" stroke-width="${bw}"/>
-            <text x="${p.x}" y="${p.y + NODE_R + 18}" text-anchor="middle" fill="#2e2418" font-size="12" font-family="system-ui,sans-serif">${n.label}</text>
+            <text x="${p.x}" y="${p.y + NODE_R + 20}" text-anchor="middle"
+                  fill="#1a1208" font-size="13"
+                  font-family="Lora, Georgia, serif" font-weight="500"
+                  paint-order="stroke" stroke="#faf6ea" stroke-width="3" stroke-linejoin="round">${n.label}</text>
         </g>`;
     });
 
