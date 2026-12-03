@@ -2,9 +2,33 @@ let network, nodes, edges, container;
 let currentPopup = null;
 let appData = null;
 
-const INITIAL_RADIUS = 400;
-const SPRING_LENGTH  = 220;
+const INITIAL_RADIUS = 300;
+const SPRING_LENGTH  = 200;
 const GRAVITY        = -250;
+
+// Подписи — тёмные чернила на кремовой подложке
+const EDGE_FONT = {
+    color: '#1a1208',
+    size: 13,
+    face: 'Lora, Georgia, serif',
+    strokeWidth: 0,
+    background: 'rgba(250, 246, 234, 0.92)'
+};
+const EDGE_FONT_SMALL = {
+    color: '#1a1208',
+    size: 12,
+    face: 'Lora, Georgia, serif',
+    strokeWidth: 0,
+    background: 'rgba(250, 246, 234, 0.92)'
+};
+const NODE_FONT = {
+    color: '#1a1208',
+    size: 15,
+    face: 'Lora, Georgia, serif',
+    strokeWidth: 0,
+    background: 'rgba(250, 246, 234, 0.92)',
+    vadjust: 2
+};
 
 const MOODS = {
     love:           { label: 'Любовь',         color: '#a63551' },
@@ -123,7 +147,7 @@ function makeVisualEdges(data, visible) {
                 label: e.label || '',
                 arrows, dashes, width,
                 color: { color, highlight: color, hover: color },
-                font: { color: '#7a6a52', size: 12, strokeWidth: 0 },
+                font: EDGE_FONT,
                 smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
                 _origEdge: e, _mode: 'family', _groupId: 'family', _origColor: color
             });
@@ -140,7 +164,7 @@ function makeVisualEdges(data, visible) {
                 label: m.label,
                 arrows: 'none', width: 2,
                 color: { color: m.color, highlight: m.color, hover: m.color },
-                font: { color: '#7a6a52', size: 12, strokeWidth: 0 },
+                font: EDGE_FONT,
                 smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships', _origColor: m.color
             });
@@ -154,7 +178,7 @@ function makeVisualEdges(data, visible) {
                 arrows: { to: { enabled: true, scaleFactor: 0.9 } },
                 width: 2,
                 color: { color: mf.color, highlight: mf.color, hover: mf.color },
-                font: { color: '#7a6a52', size: 11, strokeWidth: 0 },
+                font: EDGE_FONT_SMALL,
                 smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
                 _side: 'from', _origColor: mf.color
@@ -165,7 +189,7 @@ function makeVisualEdges(data, visible) {
                 arrows: { to: { enabled: true, scaleFactor: 0.9 } },
                 width: 2,
                 color: { color: mt.color, highlight: mt.color, hover: mt.color },
-                font: { color: '#7a6a52', size: 11, strokeWidth: 0 },
+                font: EDGE_FONT_SMALL,
                 smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
                 _side: 'to', _origColor: mt.color
@@ -237,6 +261,7 @@ fetch('data.json')
                 id: n.id, label: n.label, image: n.image,
                 shape: 'image', size: 35, borderWidth: 2,
                 color: { border: '#9b3a2f' },
+                font: NODE_FONT,
                 x: Math.cos(angle) * INITIAL_RADIUS,
                 y: Math.sin(angle) * INITIAL_RADIUS
             };
@@ -259,7 +284,7 @@ fetch('data.json')
                 solver: 'forceAtlas2Based'
             },
             interaction: { hover: true, dragNodes: true, dragView: true, zoomView: true },
-            nodes: { font: { color: '#2e2418', size: 14 } }
+            nodes: { font: NODE_FONT }
         });
 
         network.once('stabilized', () => {
