@@ -2,41 +2,22 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Граф Персонажей</title>
+    <title>Character Graph</title>
     <link rel="stylesheet" href="css/style.css">
-    <style>
-        .hero {
-            max-width: 700px;
-            margin: 80px auto;
-            padding: 40px;
-            text-align: center;
-        }
-        .hero img.avatar {
-            width: 140px; height: 140px;
-            border-radius: 50%;
-            border: 3px solid var(--accent);
-            object-fit: cover;
-            margin-bottom: 20px;
-        }
-        .hero h1 { margin-bottom: 15px; }
-        .hero p { color: var(--muted); line-height: 1.6; margin-bottom: 30px; }
-        .hero .buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
-    </style>
 </head>
 <body>
     <nav><span class="logo">✦ Character Graph</span></nav>
 
     <main class="hero">
-        <img src="images/avatar.jpg" alt="Мой аватар" class="avatar"
-             onerror="this.style.display='none'">
-        <h1>Привет, я — [Ваше имя]</h1>
+        <img src="images/character-1.jpg" alt="avatar" class="avatar" onerror="this.style.display='none'">
+        <h1>Привет, я собираю персонажей</h1>
         <p>
-            Здесь я коллекционирую персонажей своих историй, показываю их связи
-            и отношения. Можно посмотреть всё в виде интерактивного графа или
-            пролистать каталог с подробными описаниями.
+            Здесь живут герои моих историй. Можно посмотреть их связи в виде
+            интерактивного графа — тянуть, крутить, кликать. А можно зайти в
+            каталог и почитать подробности.
         </p>
         <div class="buttons">
-            <a href="graph.html" class="btn">🕸️ Открыть граф связей</a>
+            <a href="graph.html" class="btn">🕸️ Открыть граф</a>
             <a href="catalog.html" class="btn secondary">📖 Каталог персонажей</a>
         </div>
     </main>
