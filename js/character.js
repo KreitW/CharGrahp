@@ -276,7 +276,7 @@ function initFamilyTree(data, selfId) {
 
     const NODE_D = 64, NODE_R = 32;
     const COUPLE_GAP = 24, SIBLING_GAP = 40, UNCLE_GAP = 40;
-    const LEVEL_HEIGHT = 190, PADDING = 40;
+    const LEVEL_HEIGHT = 190, PADDING = 80;
 
     const familyEdges = data.edges.filter(e => e.type === 'family');
 
