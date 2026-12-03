@@ -1,28 +1,73 @@
 {
+  "tagLabels": {
+    "universe-1": "Вселенная 1",
+    "universe-2": "Вселенная 2",
+    "female": "Девушка",
+    "male": "Парень",
+    "hero": "Герой",
+    "villain": "Злодей"
+  },
   "nodes": [
     {
-      "id": "char-1",
-      "label": "Имя Персонажа",
-      "image": "images/character-1.jpg",
-      "title": "Краткая подсказка при наведении",
-      "description": "Полное описание персонажа, которое появится в информационной панели.",
-      "group": "group-a"
+      "id": "anya",
+      "label": "Аня",
+      "image": "images/anya.jpg",
+      "description": "Кратко о персонаже.",
+      "tags": ["universe-1", "female", "hero"]
     },
     {
-      "id": "char-2",
-      "label": "Второй Персонаж",
-      "image": "images/character-2.jpg",
-      "title": "Подсказка",
-      "description": "Описание...",
-      "group": "group-b"
+      "id": "mama",
+      "label": "Мама Ани",
+      "image": "images/mama.jpg",
+      "description": "…",
+      "tags": ["universe-1", "female"]
     }
   ],
   "edges": [
     {
-      "from": "char-1",
-      "to": "char-2",
-      "label": "Друзья",
-      "title": "Подробное описание отношений: как они познакомились, что их связывает и т.д."
+      "id": "e1",
+      "from": "mama",
+      "to": "anya",
+      "label": "Мать",
+      "title": "Воспитывала одна, очень близки.",
+      "type": "family",
+      "subtype": "parent"
+    },
+    {
+      "id": "e2",
+      "from": "anya",
+      "to": "mama",
+      "label": "Дочь",
+      "title": "…",
+      "type": "family",
+      "subtype": "child"
+    },
+    {
+      "id": "e3",
+      "from": "anya",
+      "to": "borya",
+      "label": "Возлюбленные",
+      "title": "Познакомились на крыше…",
+      "type": "relationship",
+      "subtype": "romantic"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "g1",
+      "src": "images/gallery/anya-borya.jpg",
+      "caption": "На крыше",
+      "characters": ["anya", "borya"],
+      "edges": ["e3"],
+      "tags": ["universe-1"]
+    },
+    {
+      "id": "g2",
+      "src": "images/gallery/anya-alone.jpg",
+      "caption": "Портрет",
+      "characters": ["anya"],
+      "edges": [],
+      "tags": []
     }
   ]
 }
