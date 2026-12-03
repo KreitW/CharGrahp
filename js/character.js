@@ -218,18 +218,18 @@ function initFamilyTree(data, selfId) {
     const container = document.getElementById('family-tree-section');
     if (!container) return;
 
-    // ============ НАСТРОЙКА ДЕРЕВА ============
     const TREE_H_STEP      = 260;
     const TREE_Y_LEVEL_1   = 260;
     const TREE_Y_LEVEL_2   = 520;
     const TREE_NODE_SIZE   = 30;
     const TREE_EDGE_WIDTH  = 4;
     const TREE_ARROW_SCALE = 1.4;
-    // ==========================================
+
+    const FAMILY_ACTIVE   = '#4a90d9';
+    const FAMILY_INACTIVE = '#8888a0';
 
     const familyEdges = data.edges.filter(e => e.type === 'family');
 
-    // ⚡ теперь parent: from = родитель, to = ребёнок
     const parents = familyEdges
         .filter(e => e.subtype === 'parent' && e.to === selfId)
         .map(e => e.from);
@@ -339,32 +339,36 @@ function initFamilyTree(data, selfId) {
 
     const solidColor = (c) => ({ color: c, highlight: c, hover: c });
     const placed = new Set(treeNodes.map(n => n.id));
+
     familyEdges.forEach(e => {
         if (!placed.has(e.from) || !placed.has(e.to)) return;
+
+        const active = e.contact !== 'no';
+        const color = active ? FAMILY_ACTIVE : FAMILY_INACTIVE;
+
+        let arrows = 'none';
+        let dashes = false;
+        let width = TREE_EDGE_WIDTH;
+
         if (e.subtype === 'parent') {
-            treeEdges.push({
-                id: e.id, from: e.from, to: e.to,
-                arrows: { to: { enabled: true, scaleFactor: TREE_ARROW_SCALE } },
-                color: solidColor('#4a90d9'), width: TREE_EDGE_WIDTH
-            });
+            arrows = { to: { enabled: true, scaleFactor: TREE_ARROW_SCALE } };
         } else if (e.subtype === 'spouse') {
-            const c = e.divorced ? '#8888a0' : '#e9459d';
-            treeEdges.push({
-                id: e.id, from: e.from, to: e.to,
-                arrows: 'none',
-                dashes: e.divorced ? [6, 6] : false,
-                color: solidColor(c),
-                width: e.divorced ? TREE_EDGE_WIDTH - 1 : TREE_EDGE_WIDTH
-            });
+            width = TREE_EDGE_WIDTH;
         } else if (e.subtype === 'sibling') {
-            treeEdges.push({
-                id: e.id, from: e.from, to: e.to,
-                arrows: 'none',
-                dashes: [4, 6],
-                color: solidColor('#4a90d9'),
-                width: TREE_EDGE_WIDTH - 1
-            });
+            width = TREE_EDGE_WIDTH - 1;
         }
+
+        if (e.pseudo) {
+            dashes = [5, 5];
+        } else if (e.divorced) {
+            dashes = [10, 5];
+        }
+
+        treeEdges.push({
+            id: e.id, from: e.from, to: e.to,
+            arrows, dashes, width,
+            color: solidColor(color)
+        });
     });
 
     container.innerHTML = '<div id="family-tree" style="width:100%;height:100%"></div>';
@@ -416,19 +420,25 @@ function initFamilyTree(data, selfId) {
 
             let content = `<h3>${edge.label || 'Связь'}</h3>`;
             if (edge.feelings && fromN && toN) {
+                const fm = edge.feelings.fromMood || 'indifference';
+                const tm = edge.feelings.toMood || fm;
+                const fmCol = (typeof MOODS !== 'undefined' ? MOODS[fm] : null)?.color || '#8888a0';
+                const tmCol = (typeof MOODS !== 'undefined' ? MOODS[tm] : null)?.color || '#8888a0';
+                const fmLbl = (typeof MOODS !== 'undefined' ? MOODS[fm] : null)?.label || fm;
+                const tmLbl = (typeof MOODS !== 'undefined' ? MOODS[tm] : null)?.label || tm;
                 content += `
                     <div class="feelings">
-                        <div class="feeling-row">
+                        <div class="feeling-row" style="border-left-color:${fmCol}">
                             <img src="${fromN.image}" class="feeling-avatar" alt="">
                             <div class="feeling-body">
-                                <div class="feeling-who">${fromN.label} →</div>
+                                <div class="feeling-who" style="color:${fmCol}">${fromN.label} → <span style="opacity:0.6;font-weight:normal">${fmLbl}</span></div>
                                 <div class="feeling-text">${edge.feelings.from || ''}</div>
                             </div>
                         </div>
-                        <div class="feeling-row">
+                        <div class="feeling-row" style="border-left-color:${tmCol}">
                             <img src="${toN.image}" class="feeling-avatar" alt="">
                             <div class="feeling-body">
-                                <div class="feeling-who">${toN.label} →</div>
+                                <div class="feeling-who" style="color:${tmCol}">${toN.label} → <span style="opacity:0.6;font-weight:normal">${tmLbl}</span></div>
                                 <div class="feeling-text">${edge.feelings.to || ''}</div>
                             </div>
                         </div>
