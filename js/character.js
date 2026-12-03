@@ -218,21 +218,20 @@ function initFamilyTree(data, selfId) {
     const container = document.getElementById('family-tree-section');
     if (!container) return;
 
-    // ======================================================
-    //              НАСТРОЙКА ДЕРЕВА
-    // ======================================================
-    const TREE_H_STEP      = 260;   // шаг между узлами по горизонтали (было 180)
-    const TREE_Y_LEVEL_1   = 260;   // Y-координата среднего уровня (я + братья/сёстры)
-    const TREE_Y_LEVEL_2   = 520;   // Y-координата уровня детей
-    const TREE_NODE_SIZE   = 30;    // радиус узла в пикселях
-    const TREE_EDGE_WIDTH  = 4;     // толщина линии (толще = легче попасть)
-    const TREE_ARROW_SCALE = 1.4;   // размер стрелки на линии «родитель → ребёнок»
-    // ======================================================
+    // ============ НАСТРОЙКА ДЕРЕВА ============
+    const TREE_H_STEP      = 260;
+    const TREE_Y_LEVEL_1   = 260;
+    const TREE_Y_LEVEL_2   = 520;
+    const TREE_NODE_SIZE   = 30;
+    const TREE_EDGE_WIDTH  = 4;
+    const TREE_ARROW_SCALE = 1.4;
+    // ==========================================
 
     const familyEdges = data.edges.filter(e => e.type === 'family');
 
+    // ⚡ теперь parent: from = родитель, to = ребёнок
     const parents = familyEdges
-        .filter(e => e.to === selfId && e.subtype === 'parent')
+        .filter(e => e.subtype === 'parent' && e.to === selfId)
         .map(e => e.from);
 
     const allParents = [...parents];
@@ -260,7 +259,7 @@ function initFamilyTree(data, selfId) {
         .filter(e => e.subtype === 'sibling' && (e.from === selfId || e.to === selfId))
         .map(e => e.from === selfId ? e.to : e.from);
     const children = familyEdges
-        .filter(e => e.from === selfId && e.subtype === 'parent')
+        .filter(e => e.subtype === 'parent' && e.from === selfId)
         .map(e => e.to);
     const selfSpouses = familyEdges
         .filter(e => e.subtype === 'spouse' && (e.from === selfId || e.to === selfId))
@@ -275,11 +274,9 @@ function initFamilyTree(data, selfId) {
     const treeEdges = [];
     const parentPositions = {};
 
-    // верхний уровень — родители
     allParents.forEach((pid, i) => {
         parentPositions[pid] = (i - (allParents.length - 1) / 2) * TREE_H_STEP;
     });
-    // дяди/тёти — рядом со своим sibling-родителем
     uncles.forEach(uid => {
         const sibEdge = familyEdges.find(e =>
             e.subtype === 'sibling' && (e.from === uid || e.to === uid) &&
@@ -305,7 +302,6 @@ function initFamilyTree(data, selfId) {
         });
     });
 
-    // средний уровень — я, братья/сёстры, супруг(а)
     const level1 = [...siblings];
     level1.splice(Math.floor(level1.length / 2), 0, selfId);
     if (selfSpouses.length) {
@@ -326,7 +322,6 @@ function initFamilyTree(data, selfId) {
         });
     });
 
-    // нижний уровень — дети
     if (children.length > 0) {
         const level2Start = -((children.length - 1) * TREE_H_STEP) / 2;
         children.forEach((pid, i) => {
@@ -343,17 +338,14 @@ function initFamilyTree(data, selfId) {
     }
 
     const solidColor = (c) => ({ color: c, highlight: c, hover: c });
-
     const placed = new Set(treeNodes.map(n => n.id));
     familyEdges.forEach(e => {
         if (!placed.has(e.from) || !placed.has(e.to)) return;
-
         if (e.subtype === 'parent') {
             treeEdges.push({
                 id: e.id, from: e.from, to: e.to,
                 arrows: { to: { enabled: true, scaleFactor: TREE_ARROW_SCALE } },
-                color: solidColor('#4a90d9'),
-                width: TREE_EDGE_WIDTH
+                color: solidColor('#4a90d9'), width: TREE_EDGE_WIDTH
             });
         } else if (e.subtype === 'spouse') {
             const c = e.divorced ? '#8888a0' : '#e9459d';
@@ -384,18 +376,13 @@ function initFamilyTree(data, selfId) {
     }, {
         physics: { enabled: false },
         interaction: {
-            dragNodes: false,
-            zoomView: true,
-            dragView: true,
-            hover: true,
-            selectEdges: false,
-            selectNodes: false
+            dragNodes: false, zoomView: true, dragView: true, hover: true,
+            selectEdges: false, selectNodes: false
         },
         nodes: { shape: 'circularImage', size: TREE_NODE_SIZE },
         edges: {
             smooth: { enabled: true, type: 'continuous', roundness: 0.3 },
-            selectionWidth: 0,
-            hoverWidth: 0
+            selectionWidth: 0, hoverWidth: 0
         }
     });
 
@@ -428,7 +415,6 @@ function initFamilyTree(data, selfId) {
             const toN = data.nodes.find(n => n.id === edge.to);
 
             let content = `<h3>${edge.label || 'Связь'}</h3>`;
-
             if (edge.feelings && fromN && toN) {
                 content += `
                     <div class="feelings">
@@ -446,12 +432,10 @@ function initFamilyTree(data, selfId) {
                                 <div class="feeling-text">${edge.feelings.to || ''}</div>
                             </div>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             } else if (edge.title) {
                 content += `<p>${edge.title}</p>`;
             }
-
             treeShowPopup(content, clickX, clickY);
             networkFamily.unselectAll();
         } else {
