@@ -124,9 +124,9 @@
     {
       "id": "Leo",
       "label": "Леонард",
-      "image": "images/character-2.jpg",
+      "image": "images/Im-Leo-Emly.jpg",
       "description": "Один из главных героев",
-      "tags": ["male"],
+      "tags": [ "male" ],
       "info": {
         "Возраст": "17",
         "Пол": "Мужской",
@@ -237,11 +237,11 @@
     },
     {
       "id": "g7",
-      "src": "images/Im-Leo-Emly.jpg",
+      "src": "images/Im-Leo-Frinck.jpg",
       "caption": "Мира против Никс",
       "author": "StarDraws",
       "authorLink": "https://instagram.com/stardraws",
-      "characters": [ "Leo"],
+      "characters": [ "Leo" ],
       "edges": [ "e_mira_nyx_enemy" ],
       "tags": []
     },
