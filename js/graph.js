@@ -8,7 +8,7 @@ const SPRING_LENGTH  = 200;
 const GRAVITY        = -250;
 // ====================================
 
-// ============ ПАЛИТРА ЭМОЦИЙ ============
+// ============ ПАЛИТРА ЧУВСТВ ============
 const MOODS = {
     family:   { label: 'Семья',      color: '#e9b949' },
     romantic: { label: 'Романтика',  color: '#e9459d' },
@@ -18,16 +18,17 @@ const MOODS = {
     other:    { label: 'Другое',     color: '#b39ddb' }
 };
 
-// цвет для режима "родословная" — тёмно-синий, не путается с эмоциями
+// цвет структурной (родословной) линии — чтобы не путать с цветами чувств
 const FAMILY_COLOR = '#4a6fa5';
+
+// ============ ФИЛЬТРЫ ============
+// ⚡ по умолчанию родословная выключена, отношения включены
+const visibleGroups = new Set(['relationships']);
 
 const GROUPS = {
     family:        { label: 'Родословная', dot: FAMILY_COLOR },
     relationships: { label: 'Отношения',   dot: '#e9459d' }
 };
-
-// ⚡ родословная выключена по умолчанию
-const visibleGroups = new Set(['relationships']);
 
 function defaultMood(e) {
     if (e.type === 'family') return 'family';
@@ -62,14 +63,16 @@ function feelingBlock(person, mood, text) {
         <div class="feeling-row" style="border-left-color:${m.color}">
             <img src="${person.image}" class="feeling-avatar" alt="">
             <div class="feeling-body">
-                <div class="feeling-who" style="color:${m.color}">${person.label} → <span style="opacity:0.6;font-weight:normal">${m.label}</span></div>
+                <div class="feeling-who" style="color:${m.color}">
+                    ${person.label} → <span style="opacity:0.6;font-weight:normal">${m.label}</span>
+                </div>
                 <div class="feeling-text">${text || ''}</div>
             </div>
         </div>
     `;
 }
 
-// ---------- ГЕНЕРАЦИЯ ВИЗУАЛЬНЫХ РЁБЕР ----------
+// ---------- ГЕНЕРАЦИЯ ВИЗУАЛЬНЫХ ЛИНИЙ ----------
 function makeVisualEdges(data, visible) {
     const result = [];
     const seenSym = new Set();
@@ -77,36 +80,44 @@ function makeVisualEdges(data, visible) {
     const showRel = visible.has('relationships');
 
     data.edges.forEach(e => {
+        // "child" — старые зеркальные связи, их больше нет в data.json, но пропускаем на всякий
         if (e.subtype === 'child') return;
 
         const isFamilyStructure = e.type === 'family' &&
             ['parent', 'spouse', 'sibling'].includes(e.subtype);
 
-        // дедупликация симметричных связей
+        // дедупликация симметричных связей (брак, брат/сестра) — рисуем только одну
         if (e.subtype === 'sibling' || e.subtype === 'spouse') {
             const key = [e.from, e.to].sort().join('|') + '|' + e.subtype;
             if (seenSym.has(key)) return;
             seenSym.add(key);
         }
 
-        // ⚡ выбор режима: родословная > эмоции
+        // ---- выбор режима ----
+        // Родственная связь: если родословная включена → structural; иначе → feelings
+        // Неродственная связь: всегда feelings (если отношения включены)
         let mode;
-        if (isFamilyStructure && showFamily) mode = 'family';
-        else if (showRel) mode = 'emotional';
-        else return;
+        if (isFamilyStructure && showFamily) {
+            mode = 'family';       // только структура: кто кому отец/мать/брат/сестра
+        } else if (showRel) {
+            mode = 'emotional';    // показываем чувства (даже для родственных)
+        } else {
+            return;                // нечего показывать
+        }
 
+        // ============ РЕЖИМ "РОДОСЛОВНАЯ" ============
         if (mode === 'family') {
             let arrows = 'none';
             let dashes = false;
             let width = 3;
 
             if (e.subtype === 'parent') {
+                // from = родитель, to = ребёнок → стрелка вниз
                 arrows = { to: { enabled: true, scaleFactor: 0.9 } };
             } else if (e.subtype === 'spouse') {
                 if (e.divorced) { dashes = [6, 6]; width = 2; }
             } else if (e.subtype === 'sibling') {
-                dashes = [4, 6];
-                width = 2;
+                dashes = [4, 6]; width = 2;
             }
 
             result.push({
@@ -120,57 +131,59 @@ function makeVisualEdges(data, visible) {
                 _origEdge: e, _mode: 'family', _groupId: 'family',
                 _origColor: FAMILY_COLOR
             });
+            return;
+        }
+
+        // ============ РЕЖИМ "ЧУВСТВА" ============
+        const fm = e.feelings?.fromMood || defaultMood(e);
+        const tm = e.feelings?.toMood || fm;
+
+        if (fm === tm) {
+            // ⚡ одинаковые чувства → ОДНА линия, БЕЗ стрелок
+            const c = (MOODS[fm] || MOODS.other).color;
+            result.push({
+                id: e.id,
+                from: e.from, to: e.to,
+                label: e.label || '',
+                arrows: 'none',
+                width: 2,
+                color: { color: c, highlight: c, hover: c },
+                font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
+                smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
+                _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
+                _origColor: c
+            });
         } else {
-            const fm = e.feelings?.fromMood || defaultMood(e);
-            const tm = e.feelings?.toMood || fm;
+            // ⚡ разные чувства → ДВЕ кривые, у каждой СВОЯ СТРЕЛКА
+            const cf = (MOODS[fm] || MOODS.other).color;
+            const ct = (MOODS[tm] || MOODS.other).color;
 
-            if (fm === tm) {
-                // ⚡ одинаковые эмоции — одна линия БЕЗ стрелок (взаимно)
-                const c = (MOODS[fm] || MOODS.other).color;
-                result.push({
-                    id: e.id,
-                    from: e.from, to: e.to,
-                    label: e.label || '',
-                    arrows: 'none',
-                    width: 2,
-                    color: { color: c, highlight: c, hover: c },
-                    font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
-                    smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
-                    _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
-                    _origColor: c
-                });
-            } else {
-                // ⚡ разные эмоции — две кривые, каждая СО СТРЕЛКОЙ
-                const cf = (MOODS[fm] || MOODS.other).color;
-                const ct = (MOODS[tm] || MOODS.other).color;
-
-                // from → to (чувство fromMood, стрелка к to)
-                result.push({
-                    id: e.id + '|fm',
-                    from: e.from, to: e.to,
-                    label: '',
-                    arrows: { to: { enabled: true, scaleFactor: 0.9 } },
-                    width: 2,
-                    color: { color: cf, highlight: cf, hover: cf },
-                    font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
-                    smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
-                    _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
-                    _side: 'from', _origColor: cf
-                });
-                // to → from (чувство toMood, стрелка к from)
-                result.push({
-                    id: e.id + '|tm',
-                    from: e.to, to: e.from,
-                    label: '',
-                    arrows: { to: { enabled: true, scaleFactor: 0.9 } },
-                    width: 2,
-                    color: { color: ct, highlight: ct, hover: ct },
-                    font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
-                    smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
-                    _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
-                    _side: 'to', _origColor: ct
-                });
-            }
+            // линия 1: from → to (чувство fromMood), стрелка к to
+            result.push({
+                id: e.id + '|fm',
+                from: e.from, to: e.to,
+                label: '',
+                arrows: { to: { enabled: true, scaleFactor: 0.9 } },
+                width: 2,
+                color: { color: cf, highlight: cf, hover: cf },
+                font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
+                smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
+                _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
+                _side: 'from', _origColor: cf
+            });
+            // линия 2: to → from (чувство toMood), стрелка к from
+            result.push({
+                id: e.id + '|tm',
+                from: e.to, to: e.from,
+                label: '',
+                arrows: { to: { enabled: true, scaleFactor: 0.9 } },
+                width: 2,
+                color: { color: ct, highlight: ct, hover: ct },
+                font: { color: '#a0a0b8', size: 11, strokeWidth: 0 },
+                smooth: { enabled: true, type: 'curvedCW', roundness: 0.35 },
+                _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
+                _side: 'to', _origColor: ct
+            });
         }
     });
 
@@ -270,6 +283,7 @@ fetch('data.json')
                 const fm = orig.feelings?.fromMood || defaultMood(orig);
                 const tm = orig.feelings?.toMood   || fm;
 
+                // ⚡ чувства показываются в ЛЮБОМ режиме — и на эмоциональной, и на родословной линии
                 let feelingsHTML;
                 if (orig.feelings && fromN && toN) {
                     feelingsHTML = `
