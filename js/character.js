@@ -4,6 +4,21 @@ const id = params.get('id');
 let allGalleryData = [];
 let networkFamily = null;
 
+const MOODS = {
+    love:           { label: 'Любовь',         color: '#ff4d6d' },
+    sympathy:       { label: 'Симпатия',       color: '#ff9ebb' },
+    respect:        { label: 'Уважение',       color: '#9d4edd' },
+    trust:          { label: 'Доверие',        color: '#4cc9f0' },
+    gratitude:      { label: 'Благодарность',  color: '#ffd60a' },
+    interest:       { label: 'Интерес',        color: '#ff8500' },
+    indifference:   { label: 'Равнодушие',     color: '#adb5bd' },
+    resentment:     { label: 'Обида',          color: '#b5838d' },
+    irritation:     { label: 'Раздражение',    color: '#e85d04' },
+    anger:          { label: 'Злость',         color: '#d00000' },
+    fear:           { label: 'Страх',          color: '#5a189a' },
+    disappointment: { label: 'Разочарование',  color: '#495057' }
+};
+
 fetch('data.json')
     .then(r => r.json())
     .then(data => {
@@ -94,13 +109,14 @@ fetch('data.json')
         ` : '<p style="color:var(--muted)">Картинок пока нет.</p>';
 
         const legendHTML = `
-            <div class="tree-legend">
-                <div class="legend-item"><span class="legend-line" style="background:#4a90d9"></span> Родитель → ребёнок</div>
-                <div class="legend-item"><span class="legend-line" style="background:#e9459d"></span> Брак</div>
-                <div class="legend-item"><span class="legend-line dashed gray"></span> Развод</div>
-                <div class="legend-item"><span class="legend-line dashed blue"></span> Брат / сестра</div>
-            </div>
-        `;
+    <div class="tree-legend tree-legend-family">
+        <div class="legend-item"><span class="legend-line" style="background:#4a90d9"></span>Общаются</div>
+        <div class="legend-item"><span class="legend-line" style="background:#8888a0"></span>Не общаются</div>
+        <div class="legend-item"><span class="legend-line dashed" style="border-color:#4a90d9"></span>Псевдо-родство</div>
+        <div class="legend-item"><span class="legend-line dashed-thick" style="border-color:#8888a0"></span>Развод</div>
+        <div class="legend-item"><span class="legend-arrow">→</span>Родитель → ребёнок</div>
+    </div>
+`;
 
         profile.innerHTML = `
             <div class="left">
