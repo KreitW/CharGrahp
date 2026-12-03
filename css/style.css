@@ -59,3 +59,44 @@ nav .logo { font-weight: bold; font-size: 1.2em; margin-right: auto; }
 .tag-chip.active {
     background: var(--accent); color: white; border-color: var(--accent);
 }
+
+.family-section, .gallery-section { margin-top: 30px; }
+.family-section h2, .gallery-section h2 {
+    color: var(--accent); font-size: 1.15em; margin-bottom: 15px;
+}
+.family-row { margin-bottom: 14px; }
+.family-row-title {
+    font-size: 0.8em; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted);
+    margin-bottom: 8px;
+}
+.family-row-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.family-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px 8px 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: var(--text);
+    transition: 0.15s;
+}
+.family-card:hover { border-color: var(--accent); text-decoration: none; }
+.family-card img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+}
+.gallery figure, .edge-gallery figure { margin: 0; }
+.gallery img, .edge-gallery img {
+    width: 100%; border-radius: 8px; object-fit: cover;
+    background: var(--border);
+}
+.gallery figcaption, .edge-gallery figcaption {
+    font-size: 0.85em; color: var(--muted); margin-top: 4px;
+}
+.edge-gallery {
+    display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;
+}
+.edge-gallery figure { width: 140px; }
