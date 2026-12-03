@@ -664,3 +664,11 @@ details.block h2 { display: none; } /* заголовки теперь в summar
     background: var(--border);
     border-radius: 3px;
 }
+/* ---------- СТРОКА РОДСТВА В ПОПАПЕ ---------- */
+.popup-relation {
+    color: var(--muted);
+    font-size: 0.82em;
+    font-style: italic;
+    margin: -4px 0 10px;
+    line-height: 1.4;
+}
