@@ -1,6 +1,23 @@
 let network, nodes, edges, container;
 let currentPopup = null;
-const visibleTypes = new Set(['family', 'romantic', 'friend', 'enemy', 'other']);
+
+const CATEGORY_COLORS = {
+    family:   '#4a90d9',
+    romantic: '#e9459d',
+    friend:   '#4ecc8a',
+    enemy:    '#cc4444',
+    other:    '#8888a0'
+};
+
+const CATEGORY_LABELS = {
+    family:   'Родословная',
+    romantic: 'Романтические',
+    friend:   'Дружеские',
+    enemy:    'Враждебные',
+    other:    'Другое'
+};
+
+const visibleTypes = new Set(Object.keys(CATEGORY_COLORS));
 
 function hidePopup() {
     if (currentPopup) { currentPopup.remove(); currentPopup = null; }
@@ -21,68 +38,81 @@ function showPopup(html, x, y) {
         popup.style.left = (window.innerWidth - rect.width - 15) + 'px';
     if (rect.bottom > window.innerHeight - 10)
         popup.style.top = (window.innerHeight - rect.height - 15) + 'px';
+
     currentPopup = popup;
 }
 
 fetch('data.json')
     .then(r => r.json())
     .then(data => {
+        // ---- готовим узлы ----
         nodes = new vis.DataSet(data.nodes.map(n => ({
-            ...n, shape: 'image', size: 35
+            id: n.id,
+            label: n.label,
+            image: n.image,
+            shape: 'image',
+            size: 35,
+            borderWidth: 2,
+            color: { border: '#e94560' }
         })));
-        // Каждой связи определим "категорию" для фильтра
-        edges = new vis.DataSet(data.edges.map(e => ({
-            ...e,
-            _cat: e.type === 'family' ? 'family' : (e.subtype || 'other')
-        })));
+
+        // ---- готовим связи (с категорией) ----
+        edges = new vis.DataSet(data.edges.map(e => {
+            const cat = e.type === 'family' ? 'family' : (e.subtype || 'other');
+            return {
+                id: e.id,
+                from: e.from,
+                to: e.to,
+                label: e.label,
+                _cat: cat,
+                color: { color: CATEGORY_COLORS[cat] || CATEGORY_COLORS.other, highlight: '#e94560' },
+                font: { color: '#8888a0', size: 12, strokeWidth: 0 },
+                smooth: true
+            };
+        }));
 
         container = document.getElementById('network-container');
 
         const options = {
             physics: {
                 enabled: true,
-                stabilization: { iterations: 300 },
-                barnesHut: { gravitationalConstant: -3000, springLength: 150 }
+                stabilization: { iterations: 400, fit: true },
+                barnesHut: { gravitationalConstant: -4000, springLength: 160 }
             },
             interaction: { hover: true, dragNodes: true, dragView: true, zoomView: true },
-            nodes: {
-                font: { color: '#eaeaea', size: 14 },
-                borderWidth: 2,
-                color: { border: '#e94560' }
-            },
-            edges: {
-                color: { color: '#2d3a56', highlight: '#e94560' },
-                font: { color: '#8888a0', size: 12, strokeWidth: 0 },
-                smooth: true
-            }
+            nodes: { font: { color: '#eaeaea', size: 14 } }
         };
 
         network = new vis.Network(container, { nodes, edges }, options);
 
-        // ⚡ ОТКЛЮЧАЕМ ФИЗИКУ ПОСЛЕ СТАБИЛИЗАЦИИ
-        network.once('stabilizationIterationsDone', () => {
+        // ⚡ ОТКЛЮЧАЕМ ФИЗИКУ ПОСЛЕ СТАБИЛИЗАЦИИ — узлы не "возвращаются"
+        network.once('stabilized', () => {
             network.setOptions({ physics: { enabled: false } });
         });
 
-        // ---- Панель фильтров связей ----
-        buildTypePanel(data);
+        // ---- панель фильтров ----
+        buildTypePanel();
 
-        // ---- Клик: попап + подсветка ----
+        // ---- клики ----
         network.on('click', function (params) {
             const rect = container.getBoundingClientRect();
             const clickX = rect.left + params.pointer.DOM.x;
             const clickY = rect.top + params.pointer.DOM.y;
 
             if (params.nodes.length > 0) {
-                const node = nodes.get(params.nodes[0]);
-                const edgeIds = data.edges.filter(e => e.from === node.id || e.to === node.id).map(e => e.id);
+                const node = data.nodes.find(n => n.id === params.nodes[0]);
+                const edgeIds = data.edges
+                    .filter(e => e.from === node.id || e.to === node.id)
+                    .map(e => e.id);
                 const imgs = (data.gallery || []).filter(g =>
                     (g.characters || []).includes(node.id) ||
                     (g.edges || []).some(eid => edgeIds.includes(eid))
                 );
                 const galleryHTML = imgs.length ? `
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
-                        ${imgs.slice(0, 4).map(i => `<img src="${i.src}" style="width:60px;height:60px;object-fit:cover;border-radius:6px">`).join('')}
+                        ${imgs.slice(0, 4).map(i =>
+                            `<img src="${i.src}" style="width:60px;height:60px;object-fit:cover;border-radius:6px" title="${i.caption || ''}">`
+                        ).join('')}
                     </div>` : '';
 
                 showPopup(`
@@ -96,13 +126,15 @@ fetch('data.json')
                 highlightNode(node.id, data);
 
             } else if (params.edges.length > 0) {
-                const edge = edges.get(params.edges[0]);
-                const fromNode = nodes.get(edge.from);
-                const toNode = nodes.get(edge.to);
+                const edge = data.edges.find(e => e.id === params.edges[0]);
+                const fromNode = data.nodes.find(n => n.id === edge.from);
+                const toNode = data.nodes.find(n => n.id === edge.to);
                 const imgs = (data.gallery || []).filter(g => (g.edges || []).includes(edge.id));
                 const galleryHTML = imgs.length ? `
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
-                        ${imgs.map(i => `<img src="${i.src}" style="width:80px;height:80px;object-fit:cover;border-radius:6px">`).join('')}
+                        ${imgs.map(i =>
+                            `<img src="${i.src}" style="width:80px;height:80px;object-fit:cover;border-radius:6px" title="${i.caption || ''}">`
+                        ).join('')}
                     </div>` : '';
 
                 showPopup(`
@@ -111,14 +143,19 @@ fetch('data.json')
                     <p>${edge.title || ''}</p>
                     ${galleryHTML}
                 `, clickX, clickY);
+
+                highlightEdge(edge.id);
+
             } else {
                 hidePopup();
                 resetHighlight();
             }
         });
-    });
+    })
+    .catch(err => console.error('Ошибка загрузки данных:', err));
 
-// ---- Подсветка ----
+
+// ---------- ПОДСВЕТКА ----------
 function highlightNode(nodeId, data) {
     const connected = [nodeId];
     data.edges.forEach(e => {
@@ -126,40 +163,54 @@ function highlightNode(nodeId, data) {
         if (e.to === nodeId) connected.push(e.from);
     });
     nodes.update(nodes.get().map(n => ({
-        id: n.id, opacity: connected.includes(n.id) ? 1 : 0.15
+        id: n.id,
+        opacity: connected.includes(n.id) ? 1 : 0.12
     })));
     edges.update(edges.get().map(e => ({
         id: e.id,
         color: (e.from === nodeId || e.to === nodeId)
             ? { color: '#e94560', highlight: '#e94560' }
-            : { color: 'rgba(45,58,86,0.15)', highlight: 'rgba(45,58,86,0.15)' }
+            : { color: 'rgba(45,58,86,0.12)', highlight: 'rgba(45,58,86,0.12)' }
+    })));
+}
+
+function highlightEdge(edgeId) {
+    const edge = edges.get(edgeId);
+    if (!edge) return;
+    const involved = [edge.from, edge.to];
+    nodes.update(nodes.get().map(n => ({
+        id: n.id,
+        opacity: involved.includes(n.id) ? 1 : 0.12
+    })));
+    edges.update(edges.get().map(e => ({
+        id: e.id,
+        color: e.id === edgeId
+            ? { color: '#e94560', highlight: '#e94560' }
+            : { color: 'rgba(45,58,86,0.12)', highlight: 'rgba(45,58,86,0.12)' }
     })));
 }
 
 function resetHighlight() {
     nodes.update(nodes.get().map(n => ({ id: n.id, opacity: 1 })));
     edges.update(edges.get().map(e => ({
-        id: e.id, color: { color: '#2d3a56', highlight: '#e94560' }
+        id: e.id,
+        color: {
+            color: CATEGORY_COLORS[e._cat] || CATEGORY_COLORS.other,
+            highlight: '#e94560'
+        }
     })));
 }
 
-// ---- Панель фильтров ----
-function buildTypePanel(data) {
+// ---------- ФИЛЬТРЫ ----------
+function buildTypePanel() {
     const panel = document.getElementById('type-panel');
     if (!panel) return;
 
-    const categories = [
-        { key: 'family',   label: 'Родословная' },
-        { key: 'romantic', label: 'Романтические' },
-        { key: 'friend',   label: 'Дружеские' },
-        { key: 'enemy',    label: 'Враждебные' },
-        { key: 'other',    label: 'Другое' }
-    ];
-
-    panel.innerHTML = categories.map(c => `
+    panel.innerHTML = Object.keys(CATEGORY_LABELS).map(key => `
         <label class="type-toggle">
-            <input type="checkbox" checked data-cat="${c.key}">
-            ${c.label}
+            <input type="checkbox" checked data-cat="${key}">
+            <span class="color-dot" style="background:${CATEGORY_COLORS[key]}"></span>
+            ${CATEGORY_LABELS[key]}
         </label>
     `).join('');
 
