@@ -23,10 +23,8 @@ fetch('data.json')
         const connections = data.edges.filter(e => e.from === id || e.to === id);
         const nonFamily = connections.filter(e => e.type !== 'family');
 
-        // ---- ПЛАШКА "ОСНОВНОЕ" ----
         const infoHTML = renderInfoPlate(node, labels);
 
-        // ---- КОМПАКТНЫЕ СВЯЗИ ----
         const connectionsHTML = nonFamily.length ? nonFamily.map(edge => {
             const otherId = edge.from === id ? edge.to : edge.from;
             const other = data.nodes.find(n => n.id === otherId);
@@ -78,7 +76,6 @@ fetch('data.json')
             `;
         }).join('') : '<p style="color:var(--muted)">Связей нет.</p>';
 
-        // ---- ГАЛЕРЕЯ ----
         const myEdgeIds = connections.map(e => e.id);
         const myImages = allGalleryData.filter(g =>
             (g.characters || []).includes(id) ||
@@ -96,7 +93,6 @@ fetch('data.json')
             </div>
         ` : '<p style="color:var(--muted)">Картинок пока нет.</p>';
 
-        // ---- ЛЕГЕНДА ДЕРЕВА ----
         const legendHTML = `
             <div class="tree-legend">
                 <div class="legend-item"><span class="legend-line" style="background:#4a90d9"></span> Родитель → ребёнок</div>
@@ -106,7 +102,6 @@ fetch('data.json')
             </div>
         `;
 
-        // ---- СБОРКА ----
         profile.innerHTML = `
             <div class="left">
                 <img src="${node.image}" alt="${node.label}" onerror="this.style.display='none'">
@@ -143,7 +138,6 @@ fetch('data.json')
             </div>
         `;
 
-        // ---- ЛЕНИВАЯ ЗАГРУЗКА ДЕРЕВА ----
         const familyBlock = profile.querySelector('.family-block');
         familyBlock.addEventListener('toggle', () => {
             if (!familyBlock.open) return;
@@ -156,7 +150,6 @@ fetch('data.json')
             }
         });
 
-        // ---- ЛАЙТБОКС ----
         profile.querySelectorAll('[data-gid]').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -165,7 +158,6 @@ fetch('data.json')
             });
         });
 
-        // ---- РАСКРЫТИЕ СВЯЗЕЙ ----
         profile.querySelectorAll('.connection-compact').forEach(el => {
             el.addEventListener('click', () => {
                 el.classList.toggle('expanded');
@@ -193,6 +185,31 @@ function renderInfoPlate(node, labels) {
 
     if (!rowsHTML && !tagsHTML) return '';
     return `<div class="info-rows">${rowsHTML}</div>${tagsHTML}`;
+}
+
+
+// ---------- ПОПАП ДЛЯ ДЕРЕВА ----------
+function treeHidePopup() {
+    const existing = document.querySelector('.tree-popup');
+    if (existing) existing.remove();
+}
+
+function treeShowPopup(html, x, y) {
+    treeHidePopup();
+    const popup = document.createElement('div');
+    popup.className = 'info-popup tree-popup';
+    popup.innerHTML = `<span class="popup-close">×</span>${html}`;
+    popup.style.left = (x + 15) + 'px';
+    popup.style.top = (y + 15) + 'px';
+    document.body.appendChild(popup);
+
+    popup.querySelector('.popup-close').addEventListener('click', treeHidePopup);
+
+    const rect = popup.getBoundingClientRect();
+    if (rect.right > window.innerWidth - 10)
+        popup.style.left = (window.innerWidth - rect.width - 15) + 'px';
+    if (rect.bottom > window.innerHeight - 10)
+        popup.style.top = (window.innerHeight - rect.height - 15) + 'px';
 }
 
 
@@ -311,21 +328,27 @@ function initFamilyTree(data, selfId) {
         });
     }
 
+    // ⚡ цвет фиксированный во всех состояниях — без серого на hover
+    const solidColor = (c) => ({ color: c, highlight: c, hover: c });
+
     const placed = new Set(treeNodes.map(n => n.id));
     familyEdges.forEach(e => {
         if (!placed.has(e.from) || !placed.has(e.to)) return;
+        // стрелка "родитель → ребёнок" — только в направлении parent
         if (e.subtype === 'parent') {
             treeEdges.push({
                 id: e.id, from: e.from, to: e.to,
-                arrows: 'to',
-                color: { color: '#4a90d9' }, width: 2
+                arrows: { to: { enabled: true, scaleFactor: 0.7 } },
+                color: solidColor('#4a90d9'),
+                width: 2
             });
         } else if (e.subtype === 'spouse') {
+            const c = e.divorced ? '#8888a0' : '#e9459d';
             treeEdges.push({
                 id: e.id, from: e.from, to: e.to,
                 arrows: 'none',
                 dashes: e.divorced ? [6, 6] : false,
-                color: { color: e.divorced ? '#8888a0' : '#e9459d' },
+                color: solidColor(c),
                 width: e.divorced ? 2 : 3
             });
         } else if (e.subtype === 'sibling') {
@@ -333,7 +356,8 @@ function initFamilyTree(data, selfId) {
                 id: e.id, from: e.from, to: e.to,
                 arrows: 'none',
                 dashes: [4, 6],
-                color: { color: '#4a90d9' }, width: 1.5
+                color: solidColor('#4a90d9'),
+                width: 1.5
             });
         }
     });
@@ -346,21 +370,87 @@ function initFamilyTree(data, selfId) {
         edges: new vis.DataSet(treeEdges)
     }, {
         physics: { enabled: false },
-        interaction: { dragNodes: false, zoomView: true, dragView: true, hover: true },
+        interaction: {
+            dragNodes: false,
+            zoomView: true,
+            dragView: true,
+            hover: true,
+            selectEdges: false,
+            selectNodes: false
+        },
         nodes: { shape: 'circularImage', size: 30 },
-        edges: { smooth: { enabled: true, type: 'continuous', roundness: 0.3 } }
+        edges: {
+            smooth: { enabled: true, type: 'continuous', roundness: 0.3 },
+            selectionWidth: 0
+        }
     });
 
     setTimeout(() => {
         if (networkFamily) networkFamily.fit({ animation: false, maxZoomLevel: 1.1 });
     }, 100);
 
+    // ⚡ клики: узел → попап, ребро → попап с чувствами
     networkFamily.on('click', function (p) {
+        const rect = ftContainer.getBoundingClientRect();
+        const clickX = rect.left + p.pointer.DOM.x;
+        const clickY = rect.top + p.pointer.DOM.y;
+
         if (p.nodes.length > 0) {
             const clickedId = p.nodes[0];
-            if (clickedId !== selfId) {
-                window.location.href = `character.html?id=${encodeURIComponent(clickedId)}`;
+            const n = data.nodes.find(x => x.id === clickedId);
+            if (!n) return;
+            const isSelf = clickedId === selfId;
+            treeShowPopup(`
+                <h3>${n.label}${isSelf ? ' (вы)' : ''}</h3>
+                <img src="${n.image}" alt="${n.label}" style="max-width:100%;border-radius:8px;margin-bottom:8px">
+                <p>${n.description || ''}</p>
+                ${!isSelf ? `<a href="character.html?id=${encodeURIComponent(clickedId)}" class="popup-link">Перейти →</a>` : ''}
+            `, clickX, clickY);
+            networkFamily.unselectAll();
+
+        } else if (p.edges.length > 0) {
+            const edge = data.edges.find(e => e.id === p.edges[0]);
+            if (!edge) return;
+            const fromN = data.nodes.find(n => n.id === edge.from);
+            const toN = data.nodes.find(n => n.id === edge.to);
+
+            let content = `<h3>${edge.label || 'Связь'}</h3>`;
+
+            if (edge.feelings && fromN && toN) {
+                content += `
+                    <div class="feelings">
+                        <div class="feeling-row">
+                            <img src="${fromN.image}" class="feeling-avatar" alt="">
+                            <div class="feeling-body">
+                                <div class="feeling-who">${fromN.label} →</div>
+                                <div class="feeling-text">${edge.feelings.from || ''}</div>
+                            </div>
+                        </div>
+                        <div class="feeling-row">
+                            <img src="${toN.image}" class="feeling-avatar" alt="">
+                            <div class="feeling-body">
+                                <div class="feeling-who">${toN.label} →</div>
+                                <div class="feeling-text">${edge.feelings.to || ''}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (edge.title) {
+                content += `<p>${edge.title}</p>`;
             }
+
+            treeShowPopup(content, clickX, clickY);
+            networkFamily.unselectAll();
+        } else {
+            treeHidePopup();
+        }
+    });
+
+    // закрытие попапа по клику вне дерева
+    document.addEventListener('click', (e) => {
+        const popup = document.querySelector('.tree-popup');
+        if (popup && !popup.contains(e.target) && !ftContainer.contains(e.target)) {
+            treeHidePopup();
         }
     });
 }
