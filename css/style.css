@@ -584,3 +584,33 @@ details.block h2 { display: none; } /* заголовки теперь в summar
     color: var(--text);
     line-height: 1.45;
 }
+/* ---------- ПАНЕЛЬ / ЛЕГЕНДА ---------- */
+.panel-title {
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+.panel-sep {
+    height: 1px;
+    background: var(--border);
+    margin: 10px 0;
+}
+.legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88em;
+}
+.legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+}
+
+/* ---------- FEELING-ROW: цветная полоска уже через inline style ---------- */
+.feeling-row {
+    /* базовые стили уже есть, оставляем как было */
+}
