@@ -614,3 +614,53 @@ details.block h2 { display: none; } /* заголовки теперь в summar
 .feeling-row {
     /* базовые стили уже есть, оставляем как было */
 }
+
+/* ---------- ЛЕГЕНДА (общая для графа и дерева) ---------- */
+.legend-line {
+    display: inline-block;
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+.legend-line.dashed {
+    height: 0;
+    background: transparent !important;
+    border-top: 2px dashed;
+}
+.legend-line.dashed-thick {
+    height: 0;
+    background: transparent !important;
+    border-top: 2px dashed;
+    border-spacing: 6px;
+}
+.legend-arrow {
+    display: inline-block;
+    width: 28px;
+    color: var(--accent);
+    font-weight: bold;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.tree-legend-family {
+    background: rgba(74, 144, 217, 0.08);
+    border: 1px solid rgba(74, 144, 217, 0.25);
+}
+
+/* ---------- БОЛЕЕ УДОБНАЯ ЛЕГЕНДА В ПАНЕЛИ ---------- */
+.legend-list .legend-row {
+    padding: 3px 0;
+    font-size: 0.9em;
+}
+
+/* ---------- БОЛЬШАЯ ПАНЕЛЬ, ЧТОБЫ ВЛЕЗЛА ЛЕГЕНДА ---------- */
+.type-panel {
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+.type-panel::-webkit-scrollbar { width: 6px; }
+.type-panel::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
