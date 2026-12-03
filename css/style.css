@@ -705,3 +705,43 @@ details.block h2 { display: none; } /* заголовки теперь в summar
 .family-svg .ft-bus {
     pointer-events: none;
 }
+
+/* ---------- ДЕРЕВО (SVG) ---------- */
+.family-tree-container {
+    width: 100%;
+    height: auto;
+    background: rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    overflow: hidden;
+}
+.family-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.family-svg .ft-edge {
+    cursor: pointer;
+    transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+}
+/* Спокойное выделение: линия становится светло-серой и чуть толще, с легким свечением */
+.family-svg .ft-edge:hover {
+    stroke: #eaeaea !important;
+    stroke-width: 3.5px !important;
+    filter: drop-shadow(0px 0px 4px rgba(234, 234, 234, 0.4));
+}
+.family-svg .ft-node {
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+}
+.family-svg .ft-node:hover {
+    opacity: 0.8;
+}
+.family-svg .ft-node:hover circle {
+    stroke: #eaeaea !important;
+    transition: stroke 0.25s ease;
+}
+.family-svg .ft-bus {
+    pointer-events: none; /* Шины не перехватывают клики, чтобы не мешать */
+}
