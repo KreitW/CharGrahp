@@ -128,8 +128,47 @@
       "description": "Один из главных героев",
       "tags": [ "male" ],
       "info": {
-        "Возраст": "17",
-        "Пол": "Мужской",
+        "Возраст": "19",
+        "Пол": "М",
+        "Ориентация": {
+          "text": "Гетеро",
+          "icons": [
+            {
+              "src": "images/icons/Straight_Ally_flag.svg",
+              "title": "Гетеросексуал"
+            }
+          ]
+        },
+        "Эннеаграмма": {
+          "text": "2w3",
+          "icons": [
+            {
+              "src": "images/icons/enn/0-CHIBI-C-2.png",
+              "title": "Тип 4 — Индивидуалист"
+            },
+            {
+              "src": "images/icons/enn/0-CHIBI-C-3.png",
+              "title": "Крыло 5 — Исследователь"
+            }
+          ]
+        },
+        "Тритип": {
+          "text": "sx2-sx5-so9",
+          "icons": [
+            {
+              "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
+              "title": "Сердце — 4"
+            },
+            {
+              "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
+              "title": "Голова — 6"
+            },
+            {
+              "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
+              "title": "Тело — 8"
+            }
+          ]
+        },
         "Рост": "182 см"
       }
     }

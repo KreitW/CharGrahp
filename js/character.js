@@ -171,28 +171,39 @@ fetch('data.json')
 function renderInfoPlate(node, labels) {
     const info = node.info || {};
     const tags = node.tags || [];
-    const rowsHTML = Object.entries(info).map(([k, v]) => `
-        <div class="info-row"><span class="info-key">${k}</span><span class="info-val">${v}</span></div>
-    `).join('');
+
+    const rowsHTML = Object.entries(info).map(([k, v]) => {
+        // v может быть строкой ИЛИ объектом { text, icons: [...] }
+        const isObj = (typeof v === 'object' && v !== null);
+        const text = isObj ? (v.text ?? '') : v;
+        const icons = (isObj && Array.isArray(v.icons)) ? v.icons : [];
+
+        const iconsHTML = icons.length ? `
+            <span class="info-icons">
+                ${icons.map(ic => {
+            const src = (typeof ic === 'string') ? ic : ic.src;
+            const title = (typeof ic === 'string') ? '' : (ic.title || ic.alt || '');
+            return `<img src="${src}" alt="${title}" title="${title}" class="info-icon" onerror="this.style.display='none'">`;
+        }).join('')}
+            </span>` : '';
+
+        return `
+            <div class="info-row">
+                <span class="info-key">${k}</span>
+                <span class="info-val">
+                    ${iconsHTML}${text ? `<span class="info-text">${text}</span>` : ''}
+                </span>
+            </div>
+        `;
+    }).join('');
+
     const tagsHTML = tags.length ? `
         <div class="info-tags">
             ${tags.map(t => `<span class="tag-chip active" style="cursor:default">${labels[t] || t}</span>`).join('')}
         </div>` : '';
+
     if (!rowsHTML && !tagsHTML) return '';
     return `<div class="info-rows">${rowsHTML}</div>${tagsHTML}`;
-}
-
-function feelingBlockHTML(person, mood, text) {
-    const m = MOODS[mood] || MOODS.indifference;
-    return `
-        <div class="feeling-row" style="border-left-color:${m.color}">
-            <img src="${person.image}" class="feeling-avatar" alt="">
-            <div class="feeling-body">
-                <div class="feeling-who" style="color:${m.color}">${person.label} → <span style="opacity:0.6;font-weight:normal">${m.label}</span></div>
-                <div class="feeling-text">${text || ''}</div>
-            </div>
-        </div>
-    `;
 }
 
 function treeHidePopup() {

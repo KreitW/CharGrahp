@@ -921,3 +921,38 @@ details.block h2 { display: none; }
     margin: -4px 0 10px;
     line-height: 1.4;
 }
+
+/* ---------- ИКОНКИ В ИНФО-ПЛАШКЕ ---------- */
+.info-val {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.info-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.info-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+    /* лёгкая бумажная тень, чтобы светлые иконки не сливались с фоном */
+    filter: drop-shadow(0 1px 1px rgba(80, 55, 25, 0.18));
+    /* плавное «оживление» при наведении */
+    transition: transform 0.15s ease;
+}
+
+    .info-icon:hover {
+        transform: scale(1.25) rotate(-3deg);
+    }
+
+.info-text {
+    white-space: nowrap;
+}
