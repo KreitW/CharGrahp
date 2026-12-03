@@ -672,3 +672,36 @@ details.block h2 { display: none; } /* заголовки теперь в summar
     margin: -4px 0 10px;
     line-height: 1.4;
 }
+/* ---------- ДЕРЕВО (SVG) ---------- */
+.family-tree-container {
+    width: 100%;
+    height: auto;
+    background: rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    overflow: hidden;
+}
+.family-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.family-svg .ft-edge {
+    cursor: pointer;
+    transition: stroke-width 0.15s, filter 0.15s;
+}
+.family-svg .ft-edge:hover {
+    stroke-width: 5 !important;
+    filter: drop-shadow(0 0 4px rgba(233, 69, 96, 0.6));
+}
+.family-svg .ft-node {
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+.family-svg .ft-node:hover {
+    opacity: 0.8;
+}
+.family-svg .ft-bus {
+    pointer-events: none;
+}
