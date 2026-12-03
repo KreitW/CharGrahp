@@ -168,7 +168,7 @@ fetch('data.json')
     });
 
 
-// ---------- ПЛАШКА ----------
+// ---------- ВСПОМОГАТЕЛЬНЫЕ ----------
 function renderInfoPlate(node, labels) {
     const info = node.info || {};
     const tags = node.tags || [];
@@ -196,8 +196,6 @@ function feelingBlockHTML(person, mood, text) {
     `;
 }
 
-
-// ---------- ПОПАП ----------
 function treeHidePopup() {
     const existing = document.querySelector('.tree-popup');
     if (existing) existing.remove();
@@ -219,8 +217,6 @@ function treeShowPopup(html, x, y) {
         popup.style.top = (window.innerHeight - rect.height - 15) + 'px';
 }
 
-
-// ---------- ОБОЗНАЧЕНИЯ РОДСТВА ----------
 function edgeRelationLabel(edge) {
     if (edge.subtype === 'parent') return 'Родитель / родственник';
     if (edge.subtype === 'sibling') return 'Родственники';
@@ -232,51 +228,14 @@ function edgeRelationLabel(edge) {
     return 'Связь';
 }
 
-function getRelationLabel(data, selfId, nodeId) {
-    if (nodeId === selfId) return 'Это вы';
-    const familyEdges = data.edges.filter(e => e.type === 'family');
-
-    const direct = familyEdges.find(e =>
-        (e.from === nodeId && e.to === selfId) || (e.from === selfId && e.to === nodeId));
-    if (direct) {
-        if (direct.subtype === 'parent') {
-            if (direct.from === nodeId) return 'Родитель / родственник';
-            return 'Ребёнок / родственник';
-        }
-        if (direct.subtype === 'sibling') return 'Родственники';
-        if (direct.subtype === 'spouse') {
-            if (direct.divorced) return 'Бывшие супруги';
-            if (direct.pseudo) return 'Псевдо-родственники';
-            return 'Супруг(а)';
-        }
-    }
-
-    // дядя/тётя — sibling родителя
-    const selfParents = familyEdges.filter(e => e.subtype === 'parent' && e.to === selfId).map(e => e.from);
-    for (const pid of selfParents) {
-        const sib = familyEdges.find(e => e.subtype === 'sibling' &&
-            ((e.from === pid && e.to === nodeId) || (e.to === pid && e.from === nodeId)));
-        if (sib) return 'Родственники';
-    }
-    // племянник — ребёнок sibling
-    const selfSibs = familyEdges.filter(e => e.subtype === 'sibling' && (e.from === selfId || e.to === selfId))
-        .map(e => e.from === selfId ? e.to : e.from);
-    for (const sid of selfSibs) {
-        const p = familyEdges.find(e => e.subtype === 'parent' && e.from === sid && e.to === nodeId);
-        if (p) return 'Родственники';
-    }
-    return 'Родственник';
-}
-
-
-// ---------- РОДОСЛОВНОЕ ДЕРЕВО (SVG) ----------
+// ---------- ДЕРЕВО ----------
 function initFamilyTree(data, selfId) {
     const container = document.getElementById('family-tree-section');
     if (!container) return;
 
     const NODE_D = 64, NODE_R = 32;
     const COUPLE_GAP = 24, SIBLING_GAP = 40, UNCLE_GAP = 40;
-    const LEVEL_HEIGHT = 190, PADDING = 80;
+    const LEVEL_HEIGHT = 190, PADDING = 40;
 
     const familyEdges = data.edges.filter(e => e.type === 'family');
 
@@ -313,41 +272,38 @@ function initFamilyTree(data, selfId) {
         return;
     }
 
-    // ===== Позиции (центр = 0) =====
     const positions = {};
     const Y0 = 0, Y1 = LEVEL_HEIGHT, Y2 = LEVEL_HEIGHT * 2;
 
-    // родители
     if (parents.length === 2) {
         positions[parents[0]] = { x: -(NODE_D / 2 + COUPLE_GAP / 2), y: Y0 };
         positions[parents[1]] = { x: (NODE_D / 2 + COUPLE_GAP / 2), y: Y0 };
     } else if (parents.length === 1) {
         positions[parents[0]] = { x: 0, y: Y0 };
     }
-    // дяди/тёти
+    
     uncles.forEach(u => {
         const p = positions[u.viaParent];
         if (!p) return;
         const dir = p.x <= 0 ? -1 : 1;
         positions[u.id] = { x: p.x + dir * (NODE_D + UNCLE_GAP), y: Y0 };
     });
-    // персонаж
+    
     positions[selfId] = { x: 0, y: Y1 };
-    // сёстры/братья слева
+    
     siblings.forEach((s, i) => {
         positions[s] = { x: -(i + 1) * (NODE_D + SIBLING_GAP), y: Y1 };
     });
-    // супруги справа
+    
     selfSpouses.forEach((sp, i) => {
         positions[sp] = { x: (i + 1) * (NODE_D + COUPLE_GAP), y: Y1 };
     });
-    // дети
+    
     children.forEach((c, i) => {
         const offset = (i - (children.length - 1) / 2) * (NODE_D + SIBLING_GAP);
         positions[c] = { x: offset, y: Y2 };
     });
 
-    // ===== Нормализация =====
     let xMin = Infinity, xMax = -Infinity;
     Object.values(positions).forEach(p => {
         if (p.x - NODE_R < xMin) xMin = p.x - NODE_R;
@@ -363,7 +319,6 @@ function initFamilyTree(data, selfId) {
     const hasChildren = children.length > 0;
     const height = (hasChildren ? Y2 : Y1) + NODE_R * 2 + PADDING * 2 + 30;
 
-    // ===== SVG =====
     let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="family-svg">`;
 
     svg += `<defs>
@@ -376,8 +331,7 @@ function initFamilyTree(data, selfId) {
     });
     svg += `</defs>`;
 
-    // === линии ===
-    // 1) брак родителей
+    // 1) Брак родителей
     if (parents.length === 2) {
         const sp = familyEdges.find(e => e.subtype === 'spouse' &&
             ((e.from === parents[0] && e.to === parents[1]) || (e.from === parents[1] && e.to === parents[0])));
@@ -387,7 +341,8 @@ function initFamilyTree(data, selfId) {
             svg += `<line class="ft-edge" data-edge-id="${sp.id}" x1="${p1.x + NODE_R}" y1="${p1.y}" x2="${p2.x - NODE_R}" y2="${p2.y}" stroke="${st.color}" stroke-width="3" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
         }
     }
-    // 2) дядя-родитель
+    
+    // 2) Дяди/Тети
     uncles.forEach(u => {
         const sib = familyEdges.find(e => e.subtype === 'sibling' &&
             ((e.from === u.id && e.to === u.viaParent) || (e.to === u.id && e.from === u.viaParent)));
@@ -399,7 +354,7 @@ function initFamilyTree(data, selfId) {
         svg += `<line class="ft-edge" data-edge-id="${sib.id}" x1="${x1}" y1="${pU.y}" x2="${x2}" y2="${pP.y}" stroke="${st.color}" stroke-width="2" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
     });
 
-    // 3) шина родители → дети
+    // 3) Шина от родителей к детям (Я и Братья/Сестры)
     const allChildren = [selfId, ...siblings];
     if (allParents.length > 0 && allChildren.length > 0) {
         const parentXs = allParents.map(pid => positions[pid].x);
@@ -413,20 +368,19 @@ function initFamilyTree(data, selfId) {
         svg += `<line class="ft-bus" x1="${Math.min(...childXs)}" y1="${yBus}" x2="${Math.max(...childXs)}" y2="${yBus}" stroke="${FAMILY_ACTIVE}" stroke-width="2"/>`;
 
         allChildren.forEach(cid => {
-            const ce = familyEdges.find(e => e.subtype === 'parent' && e.to === cid && allParents.includes(e.from));
             const cp = positions[cid];
             const childTopY = cp.y - NODE_R;
+            // Ищем связь для цвета (берем первую попавшуюся)
+            const ce = familyEdges.find(e => e.subtype === 'parent' && e.to === cid && allParents.includes(e.from));
             const st = ce ? edgeStyle(ce) : { color: FAMILY_ACTIVE, dash: null };
             const marker = st.color === FAMILY_ACTIVE ? 'url(#ft-arrow)' : 'url(#ft-arrow-gray)';
-            if (ce) {
-                svg += `<line class="ft-edge" data-edge-id="${ce.id}" x1="${cp.x}" y1="${yBus}" x2="${cp.x}" y2="${childTopY}" stroke="${st.color}" stroke-width="2" marker-end="${marker}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
-            } else {
-                svg += `<line class="ft-bus" x1="${cp.x}" y1="${yBus}" x2="${cp.x}" y2="${childTopY}" stroke="${FAMILY_ACTIVE}" stroke-width="2" marker-end="${marker}"/>`;
-            }
+            
+            // ВАЖНО: Вешаем на эту линию data-child-id, чтобы показать чувства ВСЕХ родителей
+            svg += `<line class="ft-edge" data-child-id="${cid}" x1="${cp.x}" y1="${yBus}" x2="${cp.x}" y2="${childTopY}" stroke="${st.color}" stroke-width="2" marker-end="${marker}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
         });
     }
 
-    // 4) персонаж ↔ siblings
+    // 4) Братья/Сестры на одном уровне
     siblings.forEach(sib => {
         const se = familyEdges.find(e => e.subtype === 'sibling' &&
             ((e.from === selfId && e.to === sib) || (e.to === selfId && e.from === sib)));
@@ -438,7 +392,7 @@ function initFamilyTree(data, selfId) {
         svg += `<line class="ft-edge" data-edge-id="${se.id}" x1="${x1}" y1="${pB.y}" x2="${x2}" y2="${pS.y}" stroke="${st.color}" stroke-width="2" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
     });
 
-    // 5) персонаж ↔ супруг
+    // 5) Супруги (Я и Мой партнер)
     selfSpouses.forEach(sp => {
         const se = familyEdges.find(e => e.subtype === 'spouse' &&
             ((e.from === selfId && e.to === sp) || (e.to === selfId && e.from === sp)));
@@ -448,7 +402,7 @@ function initFamilyTree(data, selfId) {
         svg += `<line class="ft-edge" data-edge-id="${se.id}" x1="${pS.x + NODE_R}" y1="${pS.y}" x2="${pSp.x - NODE_R}" y2="${pSp.y}" stroke="${st.color}" stroke-width="3" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
     });
 
-    // 6) персонаж+супруг → дети
+    // 6) Шина от Я и Супруга к Детям
     if (children.length > 0) {
         const parentXs = [positions[selfId].x];
         if (selfSpouses.length > 0) parentXs.push(positions[selfSpouses[0]].x);
@@ -466,11 +420,11 @@ function initFamilyTree(data, selfId) {
             const cp = positions[cid];
             const st = ce ? edgeStyle(ce) : { color: FAMILY_ACTIVE, dash: null };
             const marker = st.color === FAMILY_ACTIVE ? 'url(#ft-arrow)' : 'url(#ft-arrow-gray)';
-            svg += `<line class="ft-edge" data-edge-id="${ce.id}" x1="${cp.x}" y1="${yBus}" x2="${cp.x}" y2="${cp.y - NODE_R}" stroke="${st.color}" stroke-width="2" marker-end="${marker}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
+            svg += `<line class="ft-edge" data-child-id="${cid}" x1="${cp.x}" y1="${yBus}" x2="${cp.x}" y2="${cp.y - NODE_R}" stroke="${st.color}" stroke-width="2" marker-end="${marker}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
         });
     }
 
-    // === узлы ===
+    // === Узлы ===
     Object.keys(positions).forEach(pid => {
         const n = data.nodes.find(x => x.id === pid);
         if (!n) return;
@@ -488,51 +442,153 @@ function initFamilyTree(data, selfId) {
     svg += `</svg>`;
     container.innerHTML = svg;
 
-    // === обработчики ===
+    // === ОБРАБОТЧИКИ ===
     const svgEl = container.querySelector('.family-svg');
+    
     svgEl.addEventListener('click', e => {
+        // 1. КЛИК ПО ЧЕЛОВЕКУ (УЗЛУ)
         const nodeG = e.target.closest('.ft-node');
         if (nodeG) {
             const nodeId = nodeG.dataset.id;
             const n = data.nodes.find(x => x.id === nodeId);
             if (!n) return;
-            const isSelf = nodeId === selfId;
-            const rel = getRelationLabel(data, selfId, nodeId);
+            
+            if (nodeId === selfId) {
+                treeShowPopup(`
+                    <h3>${n.label} (вы)</h3>
+                    <img src="${n.image}" alt="${n.label}" style="max-width:100%;border-radius:8px;margin-bottom:8px">
+                    <p>${n.description || ''}</p>
+                `, e.clientX, e.clientY);
+                return;
+            }
+
+            // Ищем прямую связь с главным героем (родитель, ребенок, брат, супруг)
+            const directEdge = data.edges.find(ed => ed.type === 'family' && 
+                ((ed.from === selfId && ed.to === nodeId) || (ed.from === nodeId && ed.to === selfId)));
+
+            let relationText = '';
+            let feelingsHTML = '';
+
+            if (directEdge) {
+                // Прямая связь: показываем родство и чувства друг к другу
+                const isFrom = directEdge.from === nodeId;
+                let rLbl = edgeRelationLabel(directEdge);
+                if (directEdge.subtype === 'parent') rLbl = isFrom ? 'Родитель / родственник' : 'Ребёнок / родственник';
+                
+                relationText = `${n.label} — ${rLbl}${directEdge.contact === 'no' ? ' (не общаются)' : ''}`;
+                
+                if (directEdge.feelings) {
+                    feelingsHTML = `
+                        <div class="feelings">
+                            ${feelingBlockHTML(n, directEdge.feelings.fromMood || 'indifference', directEdge.feelings.from)}
+                            ${feelingBlockHTML(data.nodes.find(x => x.id === selfId), directEdge.feelings.toMood || 'indifference', directEdge.feelings.to)}
+                        </div>`;
+                }
+            } else {
+                // Непрямая связь (например, дядя). Ищем, через кого связь.
+                const selfParents = data.edges.filter(ed => ed.subtype === 'parent' && ed.to === selfId).map(ed => ed.from);
+                let uncleEdge = null;
+                let parentName = '';
+                
+                for (const pid of selfParents) {
+                    const sib = data.edges.find(ed => ed.type === 'family' && ed.subtype === 'sibling' && 
+                        ((ed.from === nodeId && ed.to === pid) || (ed.to === nodeId && ed.from === pid)));
+                    if (sib) {
+                        uncleEdge = sib;
+                        parentName = data.nodes.find(x => x.id === pid)?.label || 'родителя';
+                        break;
+                    }
+                }
+
+                if (uncleEdge) {
+                    relationText = `${n.label} — Родственник (брат/сестра ${parentName})${uncleEdge.contact === 'no' ? ' • не общаются' : ''}`;
+                    if (uncleEdge.feelings) {
+                        const pNode = data.nodes.find(x => x.id === (uncleEdge.from === nodeId ? uncleEdge.to : uncleEdge.from));
+                        feelingsHTML = `
+                            <div class="feelings">
+                                ${feelingBlockHTML(n, uncleEdge.feelings.fromMood || 'indifference', uncleEdge.feelings.from)}
+                                ${feelingBlockHTML(pNode, uncleEdge.feelings.toMood || 'indifference', uncleEdge.feelings.to)}
+                            </div>`;
+                    }
+                } else {
+                    relationText = `${n.label} — Родственник`;
+                }
+            }
+
             const content = `
-                <h3>${n.label}${isSelf ? ' (вы)' : ''}</h3>
-                ${rel ? `<div class="popup-relation">${rel}</div>` : ''}
+                <h3>${n.label}</h3>
+                ${relationText ? `<div class="popup-relation">${relationText}</div>` : ''}
                 <img src="${n.image}" alt="${n.label}" style="max-width:100%;border-radius:8px;margin-bottom:8px">
                 <p>${n.description || ''}</p>
-                ${!isSelf ? `<a href="character.html?id=${encodeURIComponent(nodeId)}" class="popup-link">Перейти →</a>` : ''}
+                ${feelingsHTML}
+                <a href="character.html?id=${encodeURIComponent(nodeId)}" class="popup-link" style="margin-top:12px;display:inline-block">Перейти в профиль →</a>
             `;
             treeShowPopup(content, e.clientX, e.clientY);
             return;
         }
+
+        // 2. КЛИК ПО ЛИНИИ (СВЯЗИ)
         const edgeEl = e.target.closest('.ft-edge');
         if (edgeEl) {
-            const edge = data.edges.find(x => x.id === edgeEl.dataset.edgeId);
-            if (!edge) return;
-            const fromN = data.nodes.find(n => n.id === edge.from);
-            const toN = data.nodes.find(n => n.id === edge.to);
-            if (!fromN || !toN) return;
+            // Если это стрелка от родителей к ребенку (шина)
+            if (edgeEl.dataset.childId) {
+                const childId = edgeEl.dataset.childId;
+                const childN = data.nodes.find(x => x.id === childId);
+                if (!childN) return;
 
-            let relationFull = `${fromN.label} и ${toN.label} — ${edgeRelationLabel(edge)}`;
-            if (edge.contact === 'no') relationFull += ' • не общаются';
-            else if (edge.contact === 'yes') relationFull += ' • общаются';
+                // Ищем ВСЕХ родителей этого ребенка
+                const parentEdges = data.edges.filter(ed => ed.subtype === 'parent' && ed.to === childId);
+                const parentNodes = parentEdges.map(pe => data.nodes.find(x => x.id === pe.from)).filter(Boolean);
 
-            let feelingsHTML = '';
-            if (edge.feelings) {
-                feelingsHTML = `
-                    <div class="feelings">
-                        ${feelingBlockHTML(fromN, edge.feelings.fromMood, edge.feelings.from)}
-                        ${feelingBlockHTML(toN, edge.feelings.toMood, edge.feelings.to)}
-                    </div>`;
+                let feelingsHTML = '';
+                parentEdges.forEach(pe => {
+                    const pNode = data.nodes.find(x => x.id === pe.from);
+                    if (pe.feelings) {
+                        feelingsHTML += `
+                            <div style="margin-bottom:10px">
+                                <div class="feeling-who" style="color:var(--muted);margin-bottom:4px">Чувства ${pNode.label} к ${childN.label}:</div>
+                                ${feelingBlockHTML(pNode, pe.feelings.fromMood || 'indifference', pe.feelings.from)}
+                            </div>`;
+                    }
+                });
+
+                const names = parentNodes.map(n => n.label).join(' и ');
+                const content = `
+                    <h3>${names} → ${childN.label}</h3>
+                    <div class="popup-relation">Родительские чувства</div>
+                    ${feelingsHTML || '<p>Чувства не описаны.</p>'}
+                `;
+                treeShowPopup(content, e.clientX, e.clientY);
+                return;
             }
 
-            const content = `<h3>${fromN.label} ↔ ${toN.label}</h3><div class="popup-relation">${relationFull}</div>${feelingsHTML}`;
-            treeShowPopup(content, e.clientX, e.clientY);
-            return;
+            // Если это обычная линия (брак, брат-сестра)
+            if (edgeEl.dataset.edgeId) {
+                const edge = data.edges.find(x => x.id === edgeEl.dataset.edgeId);
+                if (!edge) return;
+                const fromN = data.nodes.find(n => n.id === edge.from);
+                const toN = data.nodes.find(n => n.id === edge.to);
+                if (!fromN || !toN) return;
+
+                let relationFull = `${fromN.label} и ${toN.label} — ${edgeRelationLabel(edge)}`;
+                if (edge.contact === 'no') relationFull += ' • не общаются';
+                else if (edge.contact === 'yes') relationFull += ' • общаются';
+
+                let feelingsHTML = '';
+                if (edge.feelings) {
+                    feelingsHTML = `
+                        <div class="feelings">
+                            ${feelingBlockHTML(fromN, edge.feelings.fromMood, edge.feelings.from)}
+                            ${feelingBlockHTML(toN, edge.feelings.toMood, edge.feelings.to)}
+                        </div>`;
+                }
+
+                const content = `<h3>${fromN.label} ↔ ${toN.label}</h3><div class="popup-relation">${relationFull}</div>${feelingsHTML}`;
+                treeShowPopup(content, e.clientX, e.clientY);
+                return;
+            }
         }
+        
         treeHidePopup();
     });
 }
