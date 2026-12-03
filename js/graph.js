@@ -2,38 +2,36 @@ let network, nodes, edges, container;
 let currentPopup = null;
 let appData = null;
 
-// ============ РАССТОЯНИЯ ============
 const INITIAL_RADIUS = 300;
 const SPRING_LENGTH  = 200;
 const GRAVITY        = -250;
-// ====================================
 
-// ============ ПАЛИТРА ЧУВСТВ ============
 const MOODS = {
-    family:   { label: 'Семья',      color: '#e9b949' },
-    romantic: { label: 'Романтика',  color: '#e9459d' },
-    friend:   { label: 'Дружба',     color: '#4ecc8a' },
-    enemy:    { label: 'Вражда',     color: '#cc4444' },
-    neutral:  { label: 'Нейтрально', color: '#8888a0' },
-    other:    { label: 'Другое',     color: '#b39ddb' }
+    love:           { label: 'Любовь',         color: '#ff4d6d' },
+    sympathy:       { label: 'Симпатия',       color: '#ff9ebb' },
+    respect:        { label: 'Уважение',       color: '#9d4edd' },
+    trust:          { label: 'Доверие',        color: '#4cc9f0' },
+    gratitude:      { label: 'Благодарность',  color: '#ffd60a' },
+    interest:       { label: 'Интерес',        color: '#ff8500' },
+    indifference:   { label: 'Равнодушие',     color: '#adb5bd' },
+    resentment:     { label: 'Обида',          color: '#b5838d' },
+    irritation:     { label: 'Раздражение',    color: '#e85d04' },
+    anger:          { label: 'Злость',         color: '#d00000' },
+    fear:           { label: 'Страх',          color: '#5a189a' },
+    disappointment: { label: 'Разочарование',  color: '#495057' }
 };
 
-// цвет структурной (родословной) линии — чтобы не путать с цветами чувств
-const FAMILY_COLOR = '#4a6fa5';
-
-// ============ ФИЛЬТРЫ ============
-// ⚡ по умолчанию родословная выключена, отношения включены
-const visibleGroups = new Set(['relationships']);
+const FAMILY_ACTIVE = '#4a90d9';
+const FAMILY_INACTIVE = '#8888a0';
 
 const GROUPS = {
-    family:        { label: 'Родословная', dot: FAMILY_COLOR },
+    family:        { label: 'Родословная', dot: FAMILY_ACTIVE },
     relationships: { label: 'Отношения',   dot: '#e9459d' }
 };
 
-function defaultMood(e) {
-    if (e.type === 'family') return 'family';
-    return e.subtype || 'other';
-}
+const visibleGroups = new Set(['relationships']);
+
+function defaultMood(e) { return e.subtype || 'indifference'; }
 
 function hidePopup() {
     if (currentPopup) { currentPopup.remove(); currentPopup = null; }
@@ -48,7 +46,6 @@ function showPopup(html, x, y) {
     popup.style.top = (y + 15) + 'px';
     document.body.appendChild(popup);
     popup.querySelector('.popup-close').addEventListener('click', hidePopup);
-
     const rect = popup.getBoundingClientRect();
     if (rect.right > window.innerWidth - 10)
         popup.style.left = (window.innerWidth - rect.width - 15) + 'px';
@@ -58,7 +55,7 @@ function showPopup(html, x, y) {
 }
 
 function feelingBlock(person, mood, text) {
-    const m = MOODS[mood] || MOODS.other;
+    const m = MOODS[mood] || MOODS.indifference;
     return `
         <div class="feeling-row" style="border-left-color:${m.color}">
             <img src="${person.image}" class="feeling-avatar" alt="">
@@ -72,7 +69,7 @@ function feelingBlock(person, mood, text) {
     `;
 }
 
-// ---------- ГЕНЕРАЦИЯ ВИЗУАЛЬНЫХ ЛИНИЙ ----------
+// ---------- ГЕНЕРАЦИЯ ЛИНИЙ ----------
 function makeVisualEdges(data, visible) {
     const result = [];
     const seenSym = new Set();
@@ -80,56 +77,48 @@ function makeVisualEdges(data, visible) {
     const showRel = visible.has('relationships');
 
     data.edges.forEach(e => {
-        // "child" — старые зеркальные связи, их больше нет в data.json, но пропускаем на всякий
         if (e.subtype === 'child') return;
 
         const isFamilyStructure = e.type === 'family' &&
             ['parent', 'spouse', 'sibling'].includes(e.subtype);
 
-        // дедупликация симметричных связей (брак, брат/сестра) — рисуем только одну
         if (e.subtype === 'sibling' || e.subtype === 'spouse') {
             const key = [e.from, e.to].sort().join('|') + '|' + e.subtype;
             if (seenSym.has(key)) return;
             seenSym.add(key);
         }
 
-        // ---- выбор режима ----
-        // Родственная связь: если родословная включена → structural; иначе → feelings
-        // Неродственная связь: всегда feelings (если отношения включены)
         let mode;
-        if (isFamilyStructure && showFamily) {
-            mode = 'family';       // только структура: кто кому отец/мать/брат/сестра
-        } else if (showRel) {
-            mode = 'emotional';    // показываем чувства (даже для родственных)
-        } else {
-            return;                // нечего показывать
-        }
+        if (isFamilyStructure && showFamily) mode = 'family';
+        else if (showRel) mode = 'emotional';
+        else return;
 
         // ============ РЕЖИМ "РОДОСЛОВНАЯ" ============
         if (mode === 'family') {
+            const active = e.contact !== 'no';
+            const color = active ? FAMILY_ACTIVE : FAMILY_INACTIVE;
+
             let arrows = 'none';
             let dashes = false;
             let width = 3;
 
             if (e.subtype === 'parent') {
-                // from = родитель, to = ребёнок → стрелка вниз
                 arrows = { to: { enabled: true, scaleFactor: 0.9 } };
-            } else if (e.subtype === 'spouse') {
-                if (e.divorced) { dashes = [6, 6]; width = 2; }
-            } else if (e.subtype === 'sibling') {
-                dashes = [4, 6]; width = 2;
+            }
+            if (e.pseudo) {
+                dashes = [5, 5];
+            } else if (e.divorced) {
+                dashes = [10, 5];
             }
 
             result.push({
-                id: e.id,
-                from: e.from, to: e.to,
+                id: e.id, from: e.from, to: e.to,
                 label: e.label || '',
                 arrows, dashes, width,
-                color: { color: FAMILY_COLOR, highlight: FAMILY_COLOR, hover: FAMILY_COLOR },
+                color: { color, highlight: color, hover: color },
                 font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
                 smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
-                _origEdge: e, _mode: 'family', _groupId: 'family',
-                _origColor: FAMILY_COLOR
+                _origEdge: e, _mode: 'family', _groupId: 'family', _origColor: color
             });
             return;
         }
@@ -139,29 +128,22 @@ function makeVisualEdges(data, visible) {
         const tm = e.feelings?.toMood || fm;
 
         if (fm === tm) {
-            // ⚡ одинаковые чувства → ОДНА линия, БЕЗ стрелок
-            const c = (MOODS[fm] || MOODS.other).color;
+            const c = (MOODS[fm] || MOODS.indifference).color;
             result.push({
-                id: e.id,
-                from: e.from, to: e.to,
+                id: e.id, from: e.from, to: e.to,
                 label: e.label || '',
-                arrows: 'none',
-                width: 2,
+                arrows: 'none', width: 2,
                 color: { color: c, highlight: c, hover: c },
                 font: { color: '#a0a0b8', size: 12, strokeWidth: 0 },
                 smooth: { enabled: true, type: 'continuous', roundness: 0.2 },
-                _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
-                _origColor: c
+                _origEdge: e, _mode: 'emotional', _groupId: 'relationships', _origColor: c
             });
         } else {
-            // ⚡ разные чувства → ДВЕ кривые, у каждой СВОЯ СТРЕЛКА
-            const cf = (MOODS[fm] || MOODS.other).color;
-            const ct = (MOODS[tm] || MOODS.other).color;
+            const cf = (MOODS[fm] || MOODS.indifference).color;
+            const ct = (MOODS[tm] || MOODS.indifference).color;
 
-            // линия 1: from → to (чувство fromMood), стрелка к to
             result.push({
-                id: e.id + '|fm',
-                from: e.from, to: e.to,
+                id: e.id + '|fm', from: e.from, to: e.to,
                 label: '',
                 arrows: { to: { enabled: true, scaleFactor: 0.9 } },
                 width: 2,
@@ -171,10 +153,8 @@ function makeVisualEdges(data, visible) {
                 _origEdge: e, _mode: 'emotional', _groupId: 'relationships',
                 _side: 'from', _origColor: cf
             });
-            // линия 2: to → from (чувство toMood), стрелка к from
             result.push({
-                id: e.id + '|tm',
-                from: e.to, to: e.from,
+                id: e.id + '|tm', from: e.to, to: e.from,
                 label: '',
                 arrows: { to: { enabled: true, scaleFactor: 0.9 } },
                 width: 2,
@@ -190,12 +170,10 @@ function makeVisualEdges(data, visible) {
     return result;
 }
 
-// ---------- ЗАГРУЗКА ----------
 fetch('data.json')
     .then(r => r.json())
     .then(data => {
         appData = data;
-
         nodes = new vis.DataSet(data.nodes.map((n, i) => {
             const angle = (2 * Math.PI * i) / data.nodes.length - Math.PI / 2;
             return {
@@ -208,7 +186,6 @@ fetch('data.json')
         }));
 
         edges = new vis.DataSet(makeVisualEdges(data, visibleGroups));
-
         container = document.getElementById('network-container');
 
         network = new vis.Network(container, { nodes, edges }, {
@@ -220,8 +197,7 @@ fetch('data.json')
                     centralGravity: 0.005,
                     springLength: SPRING_LENGTH,
                     springConstant: 0.06,
-                    damping: 0.5,
-                    avoidOverlap: 1
+                    damping: 0.5, avoidOverlap: 1
                 },
                 solver: 'forceAtlas2Based'
             },
@@ -263,7 +239,6 @@ fetch('data.json')
                     ${galleryHTML}
                     <a href="character.html?id=${encodeURIComponent(node.id)}" class="popup-link">Подробнее →</a>
                 `, clickX, clickY);
-
                 highlightNode(node.id, data);
 
             } else if (params.edges.length > 0) {
@@ -281,9 +256,8 @@ fetch('data.json')
                     </div>` : '';
 
                 const fm = orig.feelings?.fromMood || defaultMood(orig);
-                const tm = orig.feelings?.toMood   || fm;
+                const tm = orig.feelings?.toMood || fm;
 
-                // ⚡ чувства показываются в ЛЮБОМ режиме — и на эмоциональной, и на родословной линии
                 let feelingsHTML;
                 if (orig.feelings && fromN && toN) {
                     feelingsHTML = `
@@ -301,9 +275,7 @@ fetch('data.json')
                     ${feelingsHTML}
                     ${galleryHTML}
                 `, clickX, clickY);
-
                 highlightEdge(params.edges[0]);
-
             } else {
                 hidePopup();
                 resetHighlight();
@@ -312,18 +284,14 @@ fetch('data.json')
     })
     .catch(err => console.error('Ошибка загрузки:', err));
 
-
-// ---------- ПЕРЕСБОРКА ПРИ СМЕНЕ ФИЛЬТРА ----------
 function rebuildEdges() {
     if (!appData) return;
     hidePopup();
-    const newEdges = makeVisualEdges(appData, visibleGroups);
     edges.clear();
-    edges.add(newEdges);
+    edges.add(makeVisualEdges(appData, visibleGroups));
     resetHighlight();
 }
 
-// ---------- ПОДСВЕТКА ----------
 function highlightNode(nodeId, data) {
     const connected = [nodeId];
     data.edges.forEach(e => {
@@ -362,7 +330,6 @@ function resetHighlight() {
     }));
 }
 
-// ---------- ПАНЕЛЬ ----------
 function buildTypePanel() {
     const panel = document.getElementById('type-panel');
     if (!panel) return;
@@ -375,19 +342,45 @@ function buildTypePanel() {
         </label>
     `).join('');
 
-    const legendHTML = Object.keys(MOODS).map(key => `
+    const moodLegendHTML = Object.keys(MOODS).map(key => `
         <div class="legend-row">
             <span class="color-dot" style="background:${MOODS[key].color}"></span>
             ${MOODS[key].label}
         </div>
     `).join('');
 
+    const familyLegendHTML = `
+        <div class="legend-row">
+            <span class="legend-line" style="background:${FAMILY_ACTIVE}"></span>
+            Общаются
+        </div>
+        <div class="legend-row">
+            <span class="legend-line" style="background:${FAMILY_INACTIVE}"></span>
+            Не общаются
+        </div>
+        <div class="legend-row">
+            <span class="legend-line dashed" style="border-color:${FAMILY_ACTIVE}"></span>
+            Псевдо-родство
+        </div>
+        <div class="legend-row">
+            <span class="legend-line dashed-thick" style="border-color:${FAMILY_INACTIVE}"></span>
+            Развод
+        </div>
+        <div class="legend-row">
+            <span class="legend-arrow">→</span>
+            Родитель → ребёнок
+        </div>
+    `;
+
     panel.innerHTML = `
         <div class="panel-title">Показать</div>
         ${filtersHTML}
         <div class="panel-sep"></div>
         <div class="panel-title">Цвета чувств</div>
-        <div class="legend-list">${legendHTML}</div>
+        <div class="legend-list">${moodLegendHTML}</div>
+        <div class="panel-sep"></div>
+        <div class="panel-title">Обозначения родословной</div>
+        <div class="legend-list">${familyLegendHTML}</div>
     `;
 
     panel.querySelectorAll('input').forEach(cb => {
