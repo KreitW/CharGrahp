@@ -5,69 +5,92 @@
     "female": "Девушка",
     "male": "Парень",
     "hero": "Герой",
-    "villain": "Злодей"
+    "villain": "Злодей",
+    "neutral": "Нейтрал"
   },
   "nodes": [
     {
-      "id": "anya",
-      "label": "Аня",
-      "image": "images/anya.jpg",
-      "description": "Кратко о персонаже.",
+      "id": "mira",
+      "label": "Мира",
+      "image": "images/character-1.jpg",
+      "description": "Главная героиня первой вселенной. Упрямая, тихая, любит сидеть на крышах и смотреть в небо. Постоянно теряется между «надо» и «не хочу».",
       "tags": ["universe-1", "female", "hero"]
     },
     {
-      "id": "mama",
-      "label": "Мама Ани",
-      "image": "images/mama.jpg",
-      "description": "…",
-      "tags": ["universe-1", "female"]
+      "id": "kael",
+      "label": "Каэль",
+      "image": "images/character-2.jpg",
+      "description": "Её возлюбленный. Ленивый по жизни, но рядом с Мирой просыпается. Вечно в наушниках и с холодным чаем.",
+      "tags": ["universe-1", "male", "hero"]
+    },
+    {
+      "id": "lena",
+      "label": "Лена",
+      "image": "images/character-1.jpg",
+      "description": "Мать Миры и Тессы. Уставшая, но сильная. Работает на двух работах, чтобы девочкам было хорошо.",
+      "tags": ["universe-1", "female", "neutral"]
+    },
+    {
+      "id": "orion",
+      "label": "Орион",
+      "image": "images/character-2.jpg",
+      "description": "Отец Миры и Тессы. Пропадал из их жизни, но вернулся. Пытается всё исправить — не всегда получается.",
+      "tags": ["universe-1", "male", "neutral"]
+    },
+    {
+      "id": "tessa",
+      "label": "Тесса",
+      "image": "images/character-1.jpg",
+      "description": "Младшая сестра Миры. Громкая, живая, любит спорить со всеми подряд.",
+      "tags": ["universe-1", "female", "hero"]
+    },
+    {
+      "id": "vlad",
+      "label": "Владислав",
+      "image": "images/character-2.jpg",
+      "description": "Дядя Миры и Тессы, брат Ориона. Странный тип, живёт в лесу, но девочек любит по-своему.",
+      "tags": ["universe-1", "male", "neutral"]
+    },
+    {
+      "id": "nyx",
+      "label": "Никс",
+      "image": "images/character-1.jpg",
+      "description": "Антагонистка второй вселенной. Холодная, расчётливая. Считает, что Мира разрушила её мир.",
+      "tags": ["universe-2", "female", "villain"]
+    },
+    {
+      "id": "raven",
+      "label": "Рейвен",
+      "image": "images/character-2.jpg",
+      "description": "Муж Никс. Молчаливый, опасный. Поддерживает её во всём, но иногда сомневается.",
+      "tags": ["universe-2", "male", "villain"]
     }
   ],
   "edges": [
-    {
-      "id": "e1",
-      "from": "mama",
-      "to": "anya",
-      "label": "Мать",
-      "title": "Воспитывала одна, очень близки.",
-      "type": "family",
-      "subtype": "parent"
-    },
-    {
-      "id": "e2",
-      "from": "anya",
-      "to": "mama",
-      "label": "Дочь",
-      "title": "…",
-      "type": "family",
-      "subtype": "child"
-    },
-    {
-      "id": "e3",
-      "from": "anya",
-      "to": "borya",
-      "label": "Возлюбленные",
-      "title": "Познакомились на крыше…",
-      "type": "relationship",
-      "subtype": "romantic"
-    }
+    { "id": "e_orion_mira_parent", "from": "orion", "to": "mira", "label": "Отец", "title": "Пропадал из её жизни. Пытается вернуться.", "type": "family", "subtype": "parent" },
+    { "id": "e_mira_orion_child", "from": "mira", "to": "orion", "label": "Дочь", "title": "Не может простить, но пытается.", "type": "family", "subtype": "child" },
+    { "id": "e_orion_tessa_parent", "from": "orion", "to": "tessa", "label": "Отец", "title": "Тесса его почти не помнит.", "type": "family", "subtype": "parent" },
+    { "id": "e_tessa_orion_child", "from": "tessa", "to": "orion", "label": "Дочь", "title": "Относится проще, чем Мира.", "type": "family", "subtype": "child" },
+    { "id": "e_lena_mira_parent", "from": "lena", "to": "mira", "label": "Мать", "title": "Близкие, но не без конфликтов.", "type": "family", "subtype": "parent" },
+    { "id": "e_mira_lena_child", "from": "mira", "to": "lena", "label": "Дочь", "title": "Любит, но не всегда понимает.", "type": "family", "subtype": "child" },
+    { "id": "e_lena_tessa_parent", "from": "lena", "to": "tessa", "label": "Мать", "title": "Терпеливая, но уставшая.", "type": "family", "subtype": "parent" },
+    { "id": "e_tessa_lena_child", "from": "tessa", "to": "lena", "label": "Дочь", "title": "Постоянно спорит, но любит.", "type": "family", "subtype": "child" },
+    { "id": "e_orion_lena_spouse", "from": "orion", "to": "lena", "label": "Супруги", "title": "Разошлись, но формально вместе.", "type": "family", "subtype": "spouse" },
+    { "id": "e_mira_tessa_sibling", "from": "mira", "to": "tessa", "label": "Сёстры", "title": "Постоянные ссоры, но друг за друга горой.", "type": "family", "subtype": "sibling" },
+    { "id": "e_orion_vlad_sibling", "from": "orion", "to": "vlad", "label": "Братья", "title": "Не общаются годами, но помнят друг друга.", "type": "family", "subtype": "sibling" },
+    { "id": "e_nyx_raven_spouse", "from": "nyx", "to": "raven", "label": "Супруги", "title": "Холодный союз двух опасных людей.", "type": "family", "subtype": "spouse" },
+
+    { "id": "e_mira_kael_rom", "from": "mira", "to": "kael", "label": "Возлюбленные", "title": "Познакомились на крыше. Медленное, тихое чувство.", "type": "relationship", "subtype": "romantic" },
+    { "id": "e_mira_nyx_enemy", "from": "mira", "to": "nyx", "label": "Враги", "title": "Никс считает, что Мира разрушила её вселенную.", "type": "relationship", "subtype": "enemy" },
+    { "id": "e_kael_raven_enemy", "from": "kael", "to": "raven", "label": "Враги", "title": "Рейвен угрожал Мире — Каэль не простил.", "type": "relationship", "subtype": "enemy" },
+    { "id": "e_tessa_kael_friend", "from": "tessa", "to": "kael", "label": "Друзья", "title": "Нашли общий язык через музыку.", "type": "relationship", "subtype": "friend" }
   ],
   "gallery": [
-    {
-      "id": "g1",
-      "src": "images/gallery/anya-borya.jpg",
-      "caption": "На крыше",
-      "characters": ["anya", "borya"],
-      "edges": ["e3"],
-      "tags": ["universe-1"]
-    },
-    {
-      "id": "g2",
-      "src": "images/gallery/anya-alone.jpg",
-      "caption": "Портрет",
-      "characters": ["anya"],
-      "edges": [],
-      "tags": []
-    }
+    { "id": "g1", "src": "images/character-1.jpg", "caption": "Портрет Миры", "characters": ["mira"], "edges": [], "tags": ["universe-1"] },
+    { "id": "g2", "src": "images/character-2.jpg", "caption": "Портрет Каэля", "characters": ["kael"], "edges": [], "tags": ["universe-1"] },
+    { "id": "g3", "src": "images/character-2.jpg", "caption": "Мира и Каэль на крыше", "characters": ["mira", "kael"], "edges": ["e_mira_kael_rom"], "tags": ["universe-1"] },
+    { "id": "g4", "src": "images/character-1.jpg", "caption": "Сёстры", "characters": ["mira", "tessa"], "edges": ["e_mira_tessa_sibling"], "tags": ["universe-1"] },
+    { "id": "g5", "src": "images/character-2.jpg", "caption": "Орион и Мира", "characters": ["orion", "mira"], "edges": ["e_orion_mira_parent"], "tags": ["universe-1"] },
+    { "id": "g6", "src": "images/character-1.jpg", "caption": "Мира против Никс", "characters": ["mira", "nyx"], "edges": ["e_mira_nyx_enemy"], "tags": [] }
   ]
 }
