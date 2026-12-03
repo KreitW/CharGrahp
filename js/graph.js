@@ -1,7 +1,12 @@
 let network, nodes, edges, container;
 let currentPopup = null;
 
-// Цвет по подтипу (для визуального различия), но фильтр — по группе
+// ============ НАСТРОЙКА РАССТОЯНИЙ ============
+const INITIAL_RADIUS = 400;
+const SPRING_LENGTH  = 200;
+const GRAVITY        = -250;
+// ===============================================
+
 const EDGE_COLORS = {
     family:    '#4a90d9',
     romantic:  '#e9459d',
@@ -17,10 +22,7 @@ const GROUPS = {
 
 const visibleGroups = new Set(Object.keys(GROUPS));
 
-function edgeGroup(e) {
-    return e.type === 'family' ? 'family' : 'relationships';
-}
-
+function edgeGroup(e) { return e.type === 'family' ? 'family' : 'relationships'; }
 function edgeColor(e) {
     if (e.type === 'family') return EDGE_COLORS.family;
     return EDGE_COLORS[e.subtype] || EDGE_COLORS.other;
@@ -52,8 +54,6 @@ function showPopup(html, x, y) {
 fetch('data.json')
     .then(r => r.json())
     .then(data => {
-        // --- узлы: изначально ставим по кругу, чтобы не слипались ---
-        const radius = 550;
         nodes = new vis.DataSet(data.nodes.map((n, i) => {
             const angle = (2 * Math.PI * i) / data.nodes.length - Math.PI / 2;
             return {
@@ -64,8 +64,8 @@ fetch('data.json')
                 size: 35,
                 borderWidth: 2,
                 color: { border: '#e94560' },
-                x: Math.cos(angle) * radius,
-                y: Math.sin(angle) * radius
+                x: Math.cos(angle) * INITIAL_RADIUS,
+                y: Math.sin(angle) * INITIAL_RADIUS
             };
         }));
 
@@ -75,6 +75,7 @@ fetch('data.json')
             to: e.to,
             label: e.label,
             _group: edgeGroup(e),
+            _origColor: edgeColor(e),
             color: { color: edgeColor(e), highlight: '#e94560' },
             font: { color: '#8888a0', size: 12, strokeWidth: 0 },
             smooth: true
@@ -87,9 +88,9 @@ fetch('data.json')
                 enabled: true,
                 stabilization: { iterations: 600, fit: true },
                 forceAtlas2Based: {
-                    gravitationalConstant: -250,
+                    gravitationalConstant: GRAVITY,
                     centralGravity: 0.005,
-                    springLength: 320,
+                    springLength: SPRING_LENGTH,
                     springConstant: 0.06,
                     damping: 0.5,
                     avoidOverlap: 1
@@ -102,7 +103,6 @@ fetch('data.json')
 
         network = new vis.Network(container, { nodes, edges }, options);
 
-        // ⚡ физику выключаем — узлы не "возвращаются"
         network.once('stabilized', () => {
             network.setOptions({ physics: { enabled: false } });
         });
@@ -142,8 +142,8 @@ fetch('data.json')
 
             } else if (params.edges.length > 0) {
                 const edge = data.edges.find(e => e.id === params.edges[0]);
-                const fromNode = data.nodes.find(n => n.id === edge.from);
-                const toNode = data.nodes.find(n => n.id === edge.to);
+                const fromN = data.nodes.find(n => n.id === edge.from);
+                const toN = data.nodes.find(n => n.id === edge.to);
                 const imgs = (data.gallery || []).filter(g => (g.edges || []).includes(edge.id));
                 const galleryHTML = imgs.length ? `
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
@@ -152,10 +152,29 @@ fetch('data.json')
                         ).join('')}
                     </div>` : '';
 
+                // двусторонние чувства
+                const feelingsHTML = edge.feelings ? `
+                    <div class="feelings">
+                        <div class="feeling-row">
+                            <img src="${fromN.image}" class="feeling-avatar" alt="">
+                            <div class="feeling-body">
+                                <div class="feeling-who">${fromN.label} →</div>
+                                <div class="feeling-text">${edge.feelings.from || ''}</div>
+                            </div>
+                        </div>
+                        <div class="feeling-row">
+                            <img src="${toN.image}" class="feeling-avatar" alt="">
+                            <div class="feeling-body">
+                                <div class="feeling-who">${toN.label} →</div>
+                                <div class="feeling-text">${edge.feelings.to || ''}</div>
+                            </div>
+                        </div>
+                    </div>
+                ` : `<p>${edge.title || ''}</p>`;
+
                 showPopup(`
                     <h3>${edge.label || 'Связь'}</h3>
-                    <p><b>${fromNode.label}</b> ↔ <b>${toNode.label}</b></p>
-                    <p>${edge.title || ''}</p>
+                    ${feelingsHTML}
                     ${galleryHTML}
                 `, clickX, clickY);
 
@@ -178,8 +197,7 @@ function highlightNode(nodeId, data) {
         if (e.to === nodeId) connected.push(e.from);
     });
     nodes.update(nodes.get().map(n => ({
-        id: n.id,
-        opacity: connected.includes(n.id) ? 1 : 0.12
+        id: n.id, opacity: connected.includes(n.id) ? 1 : 0.12
     })));
     edges.update(edges.get().map(e => ({
         id: e.id,
@@ -194,8 +212,7 @@ function highlightEdge(edgeId) {
     if (!edge) return;
     const involved = [edge.from, edge.to];
     nodes.update(nodes.get().map(n => ({
-        id: n.id,
-        opacity: involved.includes(n.id) ? 1 : 0.12
+        id: n.id, opacity: involved.includes(n.id) ? 1 : 0.12
     })));
     edges.update(edges.get().map(e => ({
         id: e.id,
@@ -208,17 +225,8 @@ function highlightEdge(edgeId) {
 function resetHighlight() {
     nodes.update(nodes.get().map(n => ({ id: n.id, opacity: 1 })));
     edges.update(edges.get().map(e => ({
-        id: e.id,
-        color: { color: edgeColor({ type: e._group === 'family' ? 'family' : 'relationship', subtype: 'other' }), highlight: '#e94560' }
+        id: e.id, color: { color: e._origColor, highlight: '#e94560' }
     })));
-    // восстановим правильные цвета по группам
-    edges.update(edges.get().map(e => {
-        const color = e._group === 'family' ? EDGE_COLORS.family : EDGE_COLORS.other;
-        // при сбросе используем соответствующий подтип, если известен
-        return { id: e.id, color: { color, highlight: '#e94560' } };
-    }));
-    // на самом деле нужно пересчитать по исходным данным:
-    edges.update(edges.get().map(e => ({ id: e.id, color: { color: e._origColor || '#8888a0', highlight: '#e94560' } })));
 }
 
 // ---------- ФИЛЬТРЫ ----------
