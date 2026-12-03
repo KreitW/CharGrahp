@@ -125,12 +125,11 @@
       "id": "Leo",
       "label": "Леонард",
       "image": "images/character-2.jpg",
-      "description": "Дядя Миры и Тессы, брат Ориона. Странный тип, живёт в лесу, но девочек любит по-своему.",
+      "description": "Один из главных героев",
       "tags": ["male"],
       "info": {
         "Возраст": "17",
         "Пол": "Мужской",
-        "Вселенная": "Основная",
         "Рост": "182 см"
       }
     }
@@ -159,15 +158,102 @@
       "feelings": { "from": "Тессе интересен Каэль как старший друг.", "to": "Каэль симпатизирует Тессе, присматривает за ней.", "fromMood": "interest", "toMood": "sympathy" } },
     { "id": "e_mira_nyx_enemy", "from": "mira", "to": "nyx", "label": "Враги", "type": "relationship", "subtype": "enemy",
       "feelings": { "from": "Мира боится Никс, но защищается.", "to": "Никс в ярости — считает Миру разрушительницей.", "fromMood": "fear", "toMood": "anger" } },
-    { "id": "e_kael_raven_enemy", "from": "kael", "to": "raven", "label": "Враги", "type": "relationship", "subtype": "enemy",
-      "feelings": { "from": "Каэль злится — Рейвен угрожал Мире.", "to": "Рейвен уважает решимость Каэля, но считает помехой.", "fromMood": "anger", "toMood": "respect" } }
+    {
+      "id": "e_kael_raven_enemy",
+      "from": "kael",
+      "to": "raven",
+      "label": "Враги",
+      "type": "relationship",
+      "subtype": "enemy",
+      "feelings": {
+        "from": "Каэль злится — Рейвен угрожал Мире.",
+        "to": "Рейвен уважает решимость Каэля, но считает помехой.",
+        "fromMood": "anger",
+        "toMood": "respect"
+      }
+    }
+
   ],
   "gallery": [
-    { "id": "g1", "src": "images/character-1.jpg", "caption": "Портрет Миры", "author": "NyxArt", "authorLink": "https://twitter.com/nyxart", "characters": ["mira"], "edges": [], "tags": ["universe-1"] },
-    { "id": "g2", "src": "images/character-2.jpg", "caption": "Портрет Каэля", "author": "NyxArt", "authorLink": "https://twitter.com/nyxart", "characters": ["kael"], "edges": [], "tags": ["universe-1"] },
-    { "id": "g3", "src": "images/character-2.jpg", "caption": "Мира и Каэль на крыше", "author": "StarDraws", "authorLink": "https://instagram.com/stardraws", "characters": ["mira", "kael"], "edges": ["e_mira_kael_rom"], "tags": ["universe-1"] },
-    { "id": "g4", "src": "images/character-1.jpg", "caption": "Сёстры", "author": "mimi_art", "authorLink": "https://t.me/mimi_art", "characters": ["mira", "tessa"], "edges": ["e_mira_tessa_sibling"], "tags": ["universe-1"] },
-    { "id": "g5", "src": "images/character-2.jpg", "caption": "Орион и Мира", "author": "NyxArt", "authorLink": "https://twitter.com/nyxart", "characters": ["orion", "mira"], "edges": ["e_orion_mira_parent"], "tags": ["universe-1"] },
-    { "id": "g6", "src": "images/character-1.jpg", "caption": "Мира против Никс", "author": "StarDraws", "authorLink": "https://instagram.com/stardraws", "characters": ["mira", "nyx"], "edges": ["e_mira_nyx_enemy"], "tags": [] }
+    {
+      "id": "g1",
+      "src": "images/character-1.jpg",
+      "caption": "Портрет Миры",
+      "author": "NyxArt",
+      "authorLink": "https://twitter.com/nyxart",
+      "characters": [ "mira" ],
+      "edges": [],
+      "tags": [ "universe-1" ]
+    },
+    {
+      "id": "g2",
+      "src": "images/character-2.jpg",
+      "caption": "Портрет Каэля",
+      "author": "NyxArt",
+      "authorLink": "https://twitter.com/nyxart",
+      "characters": [ "kael" ],
+      "edges": [],
+      "tags": [ "universe-1" ]
+    },
+    {
+      "id": "g3",
+      "src": "images/character-2.jpg",
+      "caption": "Мира и Каэль на крыше",
+      "author": "StarDraws",
+      "authorLink": "https://instagram.com/stardraws",
+      "characters": [ "mira", "kael" ],
+      "edges": [ "e_mira_kael_rom" ],
+      "tags": [ "universe-1" ]
+    },
+    {
+      "id": "g4",
+      "src": "images/character-1.jpg",
+      "caption": "Сёстры",
+      "author": "mimi_art",
+      "authorLink": "https://t.me/mimi_art",
+      "characters": [ "mira", "tessa" ],
+      "edges": [ "e_mira_tessa_sibling" ],
+      "tags": [ "universe-1" ]
+    },
+    {
+      "id": "g5",
+      "src": "images/character-2.jpg",
+      "caption": "Орион и Мира",
+      "author": "NyxArt",
+      "authorLink": "https://twitter.com/nyxart",
+      "characters": [ "orion", "mira" ],
+      "edges": [ "e_orion_mira_parent" ],
+      "tags": [ "universe-1" ]
+    },
+    {
+      "id": "g6",
+      "src": "images/character-1.jpg",
+      "caption": "Мира против Никс",
+      "author": "StarDraws",
+      "authorLink": "https://instagram.com/stardraws",
+      "characters": [ "mira", "nyx" ],
+      "edges": [ "e_mira_nyx_enemy" ],
+      "tags": []
+    },
+    {
+      "id": "g7",
+      "src": "images/Im-Leo-Emly.jpg",
+      "caption": "Мира против Никс",
+      "author": "StarDraws",
+      "authorLink": "https://instagram.com/stardraws",
+      "characters": [ "Leo"],
+      "edges": [ "e_mira_nyx_enemy" ],
+      "tags": []
+    },
+    {
+      "id": "g8",
+      "src": "images/Im-Leo-ref.jpg",
+      "caption": "Мира против Никс",
+      "author": "StarDraws",
+      "authorLink": "https://instagram.com/stardraws",
+      "characters": [ "Leo" ],
+      "edges": [ "e_mira_nyx_enemy" ],
+      "tags": []
+    }
   ]
 }
