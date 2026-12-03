@@ -130,47 +130,55 @@
       "info": {
         "Возраст": "19",
         "Пол": "М",
-        "Ориентация": {
-          "text": "Гетеро",
+        "Рост": "182 см"
+      },
+      "sideInfo": [
+        {
+          "title": "Ориентация",
           "icons": [
             {
-              "src": "images/icons/Straight_Ally_flag.svg",
-              "title": "Гетеросексуал"
+              "src": "images/icons/flags/Straight_Ally_flag.svg",
+              "title": "Бисексуалка",
+              "label": "Би"
             }
           ]
         },
-        "Эннеаграмма": {
-          "text": "2w3",
+        {
+          "title": "Эннеаграмма",
           "icons": [
             {
               "src": "images/icons/enn/0-CHIBI-C-2.png",
-              "title": "Тип 4 — Индивидуалист"
+              "title": "Тип 4 — Индивидуалист",
+              "label": "4"
             },
             {
               "src": "images/icons/enn/0-CHIBI-C-3.png",
-              "title": "Крыло 5 — Исследователь"
+              "title": "Крыло 5 — Исследователь",
+              "label": "w5"
             }
           ]
         },
-        "Тритип": {
-          "text": "sx2-sx5-so9",
+        {
+          "title": "Тритип",
           "icons": [
             {
               "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
-              "title": "Сердце — 4"
+              "title": "Сердце",
+              "label": "4"
             },
             {
               "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
-              "title": "Голова — 6"
+              "title": "Голова",
+              "label": "6"
             },
             {
               "src": "images/icons/enn/1.2-CHIBI-OG-SX2.png",
-              "title": "Тело — 8"
+              "title": "Тело",
+              "label": "8"
             }
           ]
-        },
-        "Рост": "182 см"
-      }
+        }
+      ]
     }
   ],
   "edges": [

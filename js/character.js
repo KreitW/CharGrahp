@@ -4,18 +4,18 @@ const id = params.get('id');
 let allGalleryData = [];
 
 const MOODS = {
-    love:           { label: 'Любовь',         color: '#a63551' },
-    sympathy:       { label: 'Симпатия',       color: '#c9748c' },
-    respect:        { label: 'Уважение',       color: '#7a5a8a' },
-    trust:          { label: 'Доверие',        color: '#4a7a8a' },
-    gratitude:      { label: 'Благодарность',  color: '#b8922a' },
-    interest:       { label: 'Интерес',        color: '#b8702a' },
-    indifference:   { label: 'Равнодушие',     color: '#8a7a62' },
-    resentment:     { label: 'Обида',          color: '#9a6d6d' },
-    irritation:     { label: 'Раздражение',    color: '#b85a2a' },
-    anger:          { label: 'Злость',         color: '#8a2a2a' },
-    fear:           { label: 'Страх',          color: '#4a3a5a' },
-    disappointment: { label: 'Разочарование',  color: '#5a5550' }
+    love: { label: 'Любовь', color: '#a63551' },
+    sympathy: { label: 'Симпатия', color: '#c9748c' },
+    respect: { label: 'Уважение', color: '#7a5a8a' },
+    trust: { label: 'Доверие', color: '#4a7a8a' },
+    gratitude: { label: 'Благодарность', color: '#b8922a' },
+    interest: { label: 'Интерес', color: '#b8702a' },
+    indifference: { label: 'Равнодушие', color: '#8a7a62' },
+    resentment: { label: 'Обида', color: '#9a6d6d' },
+    irritation: { label: 'Раздражение', color: '#b85a2a' },
+    anger: { label: 'Злость', color: '#8a2a2a' },
+    fear: { label: 'Страх', color: '#4a3a5a' },
+    disappointment: { label: 'Разочарование', color: '#5a5550' }
 };
 
 const FAMILY_ACTIVE = '#3a6a9a';
@@ -41,6 +41,7 @@ fetch('data.json')
         const nonFamily = connections.filter(e => e.type !== 'family');
 
         const infoHTML = renderInfoPlate(node, labels);
+        const sideHTML = renderSideInfo(node);
 
         const connectionsHTML = nonFamily.length ? nonFamily.map(edge => {
             const otherId = edge.from === id ? edge.to : edge.from;
@@ -114,13 +115,20 @@ fetch('data.json')
             </div>
             <div class="right">
                 <h1>${node.label}</h1>
-                <div class="description">${node.description || ''}</div>
 
-                ${infoHTML ? `
-                <details class="block" open>
-                    <summary>Основное</summary>
-                    <div class="block-content">${infoHTML}</div>
-                </details>` : ''}
+                <div class="info-zone">
+                    <div class="info-zone-main">
+                        <div class="description">${node.description || ''}</div>
+
+                        ${infoHTML ? `
+                        <details class="block" open>
+                            <summary>Основное</summary>
+                            <div class="block-content">${infoHTML}</div>
+                        </details>` : ''}
+                    </div>
+
+                    ${sideHTML}
+                </div>
 
                 <details class="block family-block">
                     <summary>Родословное древо</summary>
@@ -168,31 +176,19 @@ fetch('data.json')
     });
 
 
+// ---------- ИНФО-ПЛАШКА (только текст, иконки переехали в сайдбар) ----------
 function renderInfoPlate(node, labels) {
     const info = node.info || {};
     const tags = node.tags || [];
 
     const rowsHTML = Object.entries(info).map(([k, v]) => {
-        // v может быть строкой ИЛИ объектом { text, icons: [...] }
         const isObj = (typeof v === 'object' && v !== null);
         const text = isObj ? (v.text ?? '') : v;
-        const icons = (isObj && Array.isArray(v.icons)) ? v.icons : [];
-
-        const iconsHTML = icons.length ? `
-            <span class="info-icons">
-                ${icons.map(ic => {
-            const src = (typeof ic === 'string') ? ic : ic.src;
-            const title = (typeof ic === 'string') ? '' : (ic.title || ic.alt || '');
-            return `<img src="${src}" alt="${title}" title="${title}" class="info-icon" onerror="this.style.display='none'">`;
-        }).join('')}
-            </span>` : '';
 
         return `
             <div class="info-row">
                 <span class="info-key">${k}</span>
-                <span class="info-val">
-                    ${iconsHTML}${text ? `<span class="info-text">${text}</span>` : ''}
-                </span>
+                <span class="info-val">${text}</span>
             </div>
         `;
     }).join('');
@@ -204,6 +200,55 @@ function renderInfoPlate(node, labels) {
 
     if (!rowsHTML && !tagsHTML) return '';
     return `<div class="info-rows">${rowsHTML}</div>${tagsHTML}`;
+}
+
+// ---------- САЙДБАР С ИКОНКАМИ ----------
+function renderSideInfo(node) {
+    const side = node.sideInfo || [];
+    if (!side.length) return '';
+
+    return `
+        <aside class="info-side">
+            ${side.map(card => {
+        const icons = Array.isArray(card.icons) ? card.icons : [];
+        if (!icons.length) return '';
+
+        const iconsHTML = icons.map(ic => {
+            const src = (typeof ic === 'string') ? ic : ic.src;
+            const title = (typeof ic === 'string') ? '' : (ic.title || '');
+            const label = (typeof ic === 'string') ? '' : (ic.label || '');
+            return `
+                        <figure class="info-card-item" title="${title}">
+                            <img src="${src}" alt="${title}" class="info-card-icon"
+                                 onerror="this.style.outline='2px solid red'; this.alt='?'; this.title='Не грузится: ${src}'">
+                            ${label ? `<figcaption class="info-card-label">${label}</figcaption>` : ''}
+                        </figure>
+                    `;
+        }).join('');
+
+        return `
+                    <div class="info-card">
+                        ${card.title ? `<div class="info-card-title">${card.title}</div>` : ''}
+                        <div class="info-card-icons">${iconsHTML}</div>
+                    </div>
+                `;
+    }).join('')}
+        </aside>
+    `;
+}
+
+
+function feelingBlockHTML(person, mood, text) {
+    const m = MOODS[mood] || MOODS.indifference;
+    return `
+        <div class="feeling-row" style="border-left-color:${m.color}">
+            <img src="${person.image}" class="feeling-avatar" alt="">
+            <div class="feeling-body">
+                <div class="feeling-who" style="color:${m.color}">${person.label} → <span style="opacity:0.6;font-weight:normal">${m.label}</span></div>
+                <div class="feeling-text">${text || ''}</div>
+            </div>
+        </div>
+    `;
 }
 
 function treeHidePopup() {
