@@ -1051,7 +1051,7 @@ details.block h2 { display: none; }
     position: absolute;
     z-index: 3; 
     left: 10%;
-    bottom: 0; /* Стоит на нижней границе */
+    bottom: 30%; /* Стоит на нижней границе */
     height: 100%; /* Рост по высоте баннера */
     pointer-events: none;
 }
@@ -1078,7 +1078,7 @@ details.block h2 { display: none; }
     position: absolute;
     z-index: 5; /* ПОВЕРХ рамки */
     left: 15%; /* Выравниваем относительно тела */
-    bottom: 50%; /* Позиционируем руку или голову */
+    bottom: -50%; /* Позиционируем руку или голову */
     height: 80%; /* Размер верхней части */
     pointer-events: none;
     /* Анимация для руки/головы */
