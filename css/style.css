@@ -21,7 +21,7 @@ html, body {
     padding: 0;
     width: 100%;
     overflow-x: hidden; /* Защита от горизонтальной прокрутки */
-    /* overflow-y: hidden; Убрал это, чтобы страница могла скроллиться вниз, если нужно */
+    overflow-y: hidden;
 }
 
 /* ---------- 1. ПАЛИТРА ---------- */
@@ -1067,7 +1067,8 @@ details.block h2 { display: none; }
     position: relative;
     z-index: 2; 
     max-width: 500px;
-    margin-left: 50%; 
+    margin-left: 40%;
+    margin-bottom: 10%;
     margin-right: 6vw;
     padding: 40px;
     background: rgba(255, 255, 255, 0.6);
@@ -1078,14 +1079,14 @@ details.block h2 { display: none; }
 .char-base {
     position: absolute;
     z-index: 3; 
-    left: -20%;
+    left: 10%;
     bottom: 10%; 
     height: 100%; 
     pointer-events: none;
 }
 
 .char-base img {
-    height: 100%;
+    height: 120%;
     width: auto;
     display: block;
 }
@@ -1103,75 +1104,95 @@ details.block h2 { display: none; }
 .char-top {
     position: absolute;
     z-index: 5; 
-    left: 10%; 
-    bottom: -10%; 
+    left: 20%; 
+    bottom: 60%; 
     height: 80%; 
     pointer-events: none;
     animation: float 3s ease-in-out infinite;
 }
 
 .char-top img {
-    height: 120%;
+    height: 150%;
     width: auto;
     display: block;
+    transform: rotate(25deg);
 }
 
 /* ---------- СЛОЙ 10: НАКЛЕЙКИ (ФОТО) ---------- */
 .sticker {
     position: absolute;
     z-index: 10;
-    width: 160px;
-    background: #ffffff;
-    padding: 10px 10px 35px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 550px; /* ШИРИНА ПОДЛОЖКИ (всей наклейки) */
     margin: 0;
     cursor: pointer;
     
-    /* ЖЕСТКО ОТКЛЮЧАЕМ АНИМАЦИЮ, ЧТОБЫ ОНИ БЫЛИ СТАТИЧНЫМИ */
+    /* Отключаем анимацию, чтобы они были статичны */
     animation: none !important; 
     
-    /* Плавный переход для эффекта наведения */
+    /* Плавный переход для наведения */
     transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
                 box-shadow 0.3s ease;
 }
 
-/* Эффект при наведении: легкое увеличение и усиление тени */
+/* Эффект при наведении (увеличивается вся наклейка целиком) */
 .sticker:hover {
     z-index: 15;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.35); 
 }
 
-.sticker img {
+/* Слой 1: Подложка (мятая бумага) */
+.sticker__bg {
     display: block;
     width: 100%;
-    aspect-ratio: 1 / 1; 
-    object-fit: cover;
-    filter: grayscale(1);
+    height: auto;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3)); /* Тень от бумаги */
 }
 
-.sticker figcaption {
+/* Слой 2: Фотография внутри */
+.sticker__photo {
     position: absolute;
-    bottom: 10px;
-    width: 100%;
-    text-align: center;
-    font-size: 0.9em;
-    color: #333;
+    /* Центрируем фото идеально по центру подложки */
+    top: 50%;
+    left: 50%;
+    /* Сдвигаем на -50% его собственных размеров и добавляем легкий наклон */
+    transform: translate(-50%, -55%) rotate(-3deg); 
+    
+    width: 90%; /* Ширина фото относительно подложки (65% - значит оно меньше рамки) */
+    height: auto;
+    display: block;
+    
+    /* Если у фото нет своей белой рамки, можешь добавить её здесь */
+    /*border: 4px solid #ffffff; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4); /* Тень от фото на бумаге */
 }
 
-/* Позиции наклеек */
+/* Слой 3: Текст */
+.sticker__caption {
+    position: absolute;
+    bottom: 8%; /* Прижимаем к низу подложки */
+    left: 0;
+    width: 105%;
+    text-align: center;
+    font-size: 2em;
+    font-weight: 500;
+    color: #333;
+    letter-spacing: 0.5px;
+    z-index: 3;
+}
+
+/* --- Позиции и наклоны самих наклеек на баннере --- */
 .sticker--a {
-    right: 12%;
-    top: 5%;
-    transform: rotate(6deg);
+    right: 0%;
+    top: -5%;
+    transform: rotate(13deg);
 }
 .sticker--a:hover {
     transform: scale(1.08) rotate(8deg); 
 }
 
 .sticker--b {
-    right: 25%;
-    bottom: 10%;
-    transform: rotate(-4deg);
+    right: 10%;
+    bottom: 20%;
+    transform: rotate(-12deg);
 }
 .sticker--b:hover {
     transform: scale(1.08) rotate(-6deg);
@@ -1190,16 +1211,17 @@ details.block h2 { display: none; }
 }
 
 .deco--a {
-    right: 5%;
-    top: -5%;
-    width: 180px; /* Увеличено! */
+    right: 3%;
+    top: 65%;
+    width: 300px; /* Увеличено! */
+    transform: rotate(30deg);
 }
 
 .deco--b {
-    right: 70%;
-    bottom: 60%;
-    width: 500px; /* Увеличено! */
-    animation-delay: 1.5s; 
+    right: 55%;
+    bottom: 65%;
+    width: 400px; /* Увеличено! */
+    animation-delay: 2s; 
 }
 
 /* Сама анимация покачивания (только для декора!) */
@@ -1217,6 +1239,59 @@ details.block h2 { display: none; }
 
 @keyframes spin {
     100% { transform: rotate(360deg); }
+}
+
+/* ==========================================================
+   ПОДВАЛ САЙТА (ФУТЕР)
+   ========================================================== */
+.site-footer {
+    background: #1b1b1b; /* Темный цвет, как у шапки */
+    color: #d8d8d8;
+    padding: 40px 20px;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid #333;
+}
+
+.footer-content {
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Ссылки на соцсети */
+.footer-socials {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.footer-socials a {
+    color: #ffffff;
+    text-decoration: none;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1em;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.footer-socials a:hover {
+    color: #b9b9b9;
+    border-bottom-color: #b9b9b9;
+}
+
+/* Текст копирайта */
+.footer-copy {
+    font-size: 0.85em;
+    color: #8a8a8a;
+    line-height: 1.6;
+    font-family: 'Lora', Georgia, serif;
 }
 
 /* ==========================================================

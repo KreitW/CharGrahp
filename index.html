@@ -10,9 +10,9 @@
 
     <header class="site-header">
         <nav class="site-nav">
-            <a href="index.html">Главная</a>
-            <a href="graph.html">Граф</a>
-            <a href="catalog.html">Каталог</a>
+            <a href="index.html" style="visibility: hidden;">Главная</a>
+            <a href="graph.html" style="visibility: hidden;">Граф</a>
+            <a href="catalog.html" style="visibility: hidden;">Каталог</a>
         </nav>
     </header>
 
@@ -45,25 +45,49 @@
                 <img src="images/home/Mefront.png" alt="Голова/рука персонажа">
             </div>
 
-            <!-- СЛОЙ 10: НАКЛЕЙКИ (Статичные, реагируют только на мышку) -->
+                       <!-- СЛОЙ 10: НАКЛЕЙКИ (статичные, но с hover-эффектом) -->
             <figure class="sticker sticker--a">
-                <img src="images/character-1.jpg" alt="Мира">
-                <figcaption>Мира</figcaption>
+                <!-- Слой 1: Подложка (мятая бумага) -->
+                <img class="sticker__bg" src="images/home/backstik.png" alt="">
+                <!-- Слой 2: Сама фотография (немного повернута для реализма) -->
+                <img class="sticker__photo" src="images/home/ch1.png" alt="Мира">
+                <!-- Слой 3: Подпись -->
+                <figcaption class="sticker__caption"></figcaption>
             </figure>
 
             <figure class="sticker sticker--b">
-                <img src="images/character-2.jpg" alt="Каэль">
-                <figcaption>Каэль</figcaption>
+                <img class="sticker__bg" src="images/home/backstik.png" alt="">
+                <img class="sticker__photo" src="images/home/ch2.png" alt="Каэль">
+                <figcaption class="sticker__caption"></figcaption>
             </figure>
 
             <!-- СЛОЙ 20: ДОП. ЭЛЕМЕНТЫ (Декор, анимирован) -->
             <img class="deco deco--a" src="images/home/dopone.png" alt="" aria-hidden="true">
             <img class="deco deco--b" src="images/home/doptwo.png" alt="" aria-hidden="true">
 
+                <!-- Баннер заканчивается здесь -->
         </section>
 
-        <section class="home-spacer"></section>
-    </main>
+        <!-- ПОДВАЛ САЙТА (ФУТЕР) -->
+        <footer class="site-footer">
+            <div class="footer-content">
+                
+                <!-- Ссылки на соцсети -->
+                <div class="footer-socials">
+                    <a href="https://t.me/твой_ник" target="_blank">Сотсеть</a>
+                    <a href="https://vk.com/твой_ник" target="_blank">Сотсеть</a>
+                    <a href="https://boosty.to/твой_ник" target="_blank">сотсеть</a>
+                </div>
 
+                <!-- Предупреждение и копирайт -->
+                <p class="footer-copy">
+                    Все персонажи вымышлены, любые совпадения случайны.<br>
+                    &copy; 2024 Character Graph. Сделано с любовью.
+                </p>
+
+            </div>
+        </footer>
+
+    </main>
 </body>
 </html>
