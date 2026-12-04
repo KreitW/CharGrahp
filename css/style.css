@@ -10,6 +10,7 @@ html, body {
     padding: 0;
     width: 100%;
     overflow-x: hidden; /* Защита от горизонтальной прокрутки */
+    overflow-y: hidden;
 }
 
 /* ---------- 1. ПАЛИТРА ---------- */
@@ -1028,7 +1029,7 @@ details.block h2 { display: none; }
     inset: 0; 
     z-index: 1;
     /* Картинка растянется на всю ширину монитора */
-    background: url('/images/home/back.png') center/cover no-repeat;
+    background: url('/images/home/backk.jpg') center/cover no-repeat;
     background-color: #e8e2d5;
 }
 
@@ -1069,7 +1070,7 @@ details.block h2 { display: none; }
     pointer-events: none;
     /* Картинка рваных краёв с прозрачной серединой. 
        Если картинки пока нет, этот слой просто пропустит клики */
-    background: url('../images/home/backfront.png') center/100% 100% no-repeat;
+    background: url('../images/home/backfrontt.png') center/100% 100% no-repeat;
 }
 
 /* ---------- СЛОЙ 5: ВЕРХНЯЯ ЧАСТЬ ПЕРСОНАЖА ---------- */
