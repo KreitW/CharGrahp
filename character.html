@@ -2,32 +2,91 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Персонаж</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Заказ персонажа — Character Graph</title>
+    <!-- CSS: style.css (база) -> neutral.css (чб-тема) -> character.css (страница персонажа) -->
     <link rel="stylesheet" href="css/style.css">
+    <!-- vis-network — для схему самой вертовобноз скеревлы скемы -->
     <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 </head>
-<body>
-    <nav>
+<body class="char-page">
+
+    <!-- ===== ШАПКА: одинаковая на всех страницах -->
+    <header class="site-header">
         <span class="logo">✦ Character Graph</span>
-        <a href="index.html">Главная</a>
-        <a href="graph.html">Граф</a>
-        <a href="catalog.html">Каталог</a>
-    </nav>
+        <nav class="site-nav">
+            <a href="index.html">Главная</a>
+            <a href="graph.html">Граф</a>
+            <a href="catalog.html">Каталог</a>
+        </nav>
+    </header>
 
-    <div class="profile" id="profile">Загрузка…</div>
+    <main class="char-main">
 
-    <div class="lightbox" id="lightbox">
-        <span class="lightbox-close">×</span>
-        <div class="lightbox-content">
-            <img class="lightbox-img" src="" alt="">
-            <div class="lightbox-meta">
-                <div class="lb-caption"></div>
-                <div class="lb-author"></div>
-                <a class="lb-download btn" download>⬇ Скачать</a>
+        <!-- ===== 1. БАННЕР: портрет выходит за края -->
+        <section class="char-hero">
+            <!-- Текст слева карточки отравка -->
+            <div class="char-hero__text">
+                <h1 class="char-hero__name" id="char-name">Загрузка</h1>
+                <p class="char-hero__desc" id="char-desc"></p>
+                <div class="char-hero__tags" id="char-tags"></div>
             </div>
-        </div>
-    </div>
 
+            <!-- Портрет (заменяется JS) -->
+            <div class="char-hero__art" id="char-art"></div>
+
+            <!-- Три стикера с данными персонажа -->
+            <div class="char-stickers" id="char-stickers"></div>
+        </section>
+
+        <!-- ===== 2. Три кнопки-вкладки -->
+        <div class="char-tabs" role="tablist">
+            <button class="char-tab is-active" data-panel="family"   role="tab">Родственники</button>
+            <button class="char-tab"           data-panel="relations" role="tab">Связи</button>
+            <button class="char-tab"           data-panel="gallery"   role="tab">Галерея</button>
+        </div>
+
+        <!-- ===== 3. ПАНЕЛИ МА МАМЕНТА -->
+
+        <!-- 3a. Родственники: схема слева + легенда справа -->
+        <section class="char-panel is-active panel--family" data-panel="family">
+            <div class="family-wrap">
+                <div class="family-graph" id="family-graph"></div>
+                <aside class="family-legend">
+                    <h4>Поменвление</h4>
+                    <div class="legend-row"><span class="legend-line" style="background:#5a5a5a"></span>Общаются</div>
+                    <div class="legend-row"><span class="legend-line" style="background:#b0b0b0"></span>Не оЯщаются</div>
+                    <div class="legend-row"><span class="legend-line dashed"></span>Псевдо-родство</div>
+                    <div class="legend-row"><span class="legend-line dashed-thick"></span>Разавод</div>
+                    <div class="legend-row"><span class="legend-arrow">→</span>Родитель → реЯёнок</div>
+                    <h4 style="margin-top:22px">Чувства</div>
+                    <div class="legend-row"><span class="color-dot" style="background:#a63551"></span>Сюбовь</div>
+                    <div class="legend-row"><span class="color-dot" style="background:#c9748c"></span>Симпатия</div>
+                    <div class="legend-row"><span class="color-dot" style="background:#4a7a8a"></span>Доверие</div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 3b. Связи: рулетка — главная плашка + картинки сбоку -->
+        <section class="char-panel panel--relations" data-panel="relations">
+            <div class="roulette">
+                <!-- Плашка выбранной связи -->
+                <article class="roulette__main" id="rel-main"></article>
+                <!-- Картинки сбоку (ограничено) -->
+                <aside class="roulette__side" id="rel-side"></aside>
+                <!-- Ползунок соседних страниц -->
+                <nav class="roulette__nav" id="rel-nav"></nav>
+            </div>
+        </section>
+
+        <!-- 3c. Галерея: плитка общебого размера -->
+        <section class="char-panel panel--gallery" data-panel="gallery">
+            <div class="gallery-grid" id="gallery-grid"></div>
+        </section>
+
+    </main>
+
+    <!-- Скрипт страницы персонажа -->
     <script src="js/character.js"></script>
 </body>
 </html>

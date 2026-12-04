@@ -1,35 +1,59 @@
-let network, nodes, edges, container;
-let currentPopup = null;
-let appData = null;
+/* ==========================================================
+   ГРАФ СВЯЗЕЙ — логика и оформление
+   ==========================================================
+   Файл отвечает за:
+   1. Загрузку data.json и построение графа на vis-network
+   2. Цвета ЭМОЦИЙ (MOODS) — они остаются ЦВЕТНЫМИ, это смысл графа
+   3. Разделение связей на две группы: «родословная» и «отношения»
+   4. Всплывающие окна (попапы) при клике на узел или связь
+   5. Подсветку связанных элементов и затемнение остальных
+   6. Панель фильтров слева (чекбоксы + легенда)
 
+   ГДЕ ЧТО МЕНЯТЬ:
+   - MOODS              -> цвета и названия эмоций
+   - EDGE_FONT/NODE_FONT-> вид подписей
+   - INITIAL_RADIUS     -> стартовое расстояние узлов от центра
+   - SPRING_LENGTH      -> длина «пружины» между связанными узлами
+   - GRAVITY            -> сила притяжения к центру
+   - visibleGroups      -> какие группы связей показаны по умолчанию
+   ========================================================== */
+
+let network, nodes, edges, container;
+let currentPopup = null;   // текущее открытое попап-окно
+let appData = null;        // все данные из data.json
+
+/* Геометрия графа: стартовый радиус, длина пружины, притяжение */
 const INITIAL_RADIUS = 300;
 const SPRING_LENGTH  = 200;
 const GRAVITY        = -250;
 
-// Подписи — тёмные чернила на кремовой подложке
+/* Подписи рёбер и узлов — тёмный текст на светлой подложке.
+   ЧБ-тема: подложка белая вместо кремовой. */
 const EDGE_FONT = {
-    color: '#1a1208',
+    color: '#141414',
     size: 13,
     face: 'Lora, Georgia, serif',
     strokeWidth: 0,
-    background: 'rgba(250, 246, 234, 0.92)'
+    background: 'rgba(255, 255, 255, 0.92)'
 };
 const EDGE_FONT_SMALL = {
-    color: '#1a1208',
+    color: '#141414',
     size: 12,
     face: 'Lora, Georgia, serif',
     strokeWidth: 0,
-    background: 'rgba(250, 246, 234, 0.92)'
+    background: 'rgba(255, 255, 255, 0.92)'
 };
 const NODE_FONT = {
-    color: '#1a1208',
+    color: '#141414',
     size: 15,
     face: 'Lora, Georgia, serif',
     strokeWidth: 0,
-    background: 'rgba(250, 246, 234, 0.92)',
+    background: 'rgba(255, 255, 255, 0.92)',
     vadjust: 2
 };
 
+/* ЦВЕТА ЭМОЦИЙ — оставляем цветными, они несут смысл.
+   Чтобы приглушить палитру, меняй hex-значения здесь. */
 const MOODS = {
     love:           { label: 'Любовь',         color: '#a63551' },
     sympathy:       { label: 'Симпатия',       color: '#c9748c' },
@@ -45,22 +69,30 @@ const MOODS = {
     disappointment: { label: 'Разочарование',  color: '#5a5550' }
 };
 
-const FAMILY_ACTIVE = '#3a6a9a';
-const FAMILY_INACTIVE = '#9a8a72';
+/* Цвета родословной — приглушённые, под чб-тему */
+const FAMILY_ACTIVE = '#5a5a5a';
+const FAMILY_INACTIVE = '#b0b0b0';
 
+/* Группы связей: что можно включать/выключать в панели слева */
 const GROUPS = {
     family:        { label: 'Родословная', dot: FAMILY_ACTIVE },
-    relationships: { label: 'Отношения',   dot: '#9b3a2f' }
+    relationships: { label: 'Отношения',   dot: '#2e2e2e' }
 };
 
+/* Какие группы показаны при загрузке страницы.
+   Убери 'family', чтобы родословная была выключена, и наоборот. */
 const visibleGroups = new Set(['relationships']);
 
+/* Эмоция по умолчанию, если в связи не указана feelings. */
 function defaultMood(e) { return e.subtype || 'indifference'; }
 
+/* Закрывает текущее попап-окно, если оно открыто. */
 function hidePopup() {
     if (currentPopup) { currentPopup.remove(); currentPopup = null; }
 }
 
+/* Показывает всплывающее окно с HTML в позиции (x, y).
+   Если окно уезжает за правый/нижний край экрана — сдвигает его внутрь. */
 function showPopup(html, x, y) {
     hidePopup();
     const popup = document.createElement('div');
@@ -78,6 +110,8 @@ function showPopup(html, x, y) {
     currentPopup = popup;
 }
 
+/* Блок «чувства» в попапе: аватар, имя с цветом эмоции и текст чувства.
+   Цвет берётся из MOODS по ключу mood. */
 function feelingBlock(person, mood, text, targetName) {
     const m = MOODS[mood] || MOODS.indifference;
     const targetStr = targetName ? `<span style="color:var(--muted);font-weight:normal"> → ${targetName}</span>` : '';
@@ -94,6 +128,7 @@ function feelingBlock(person, mood, text, targetName) {
     `;
 }
 
+/* Строка про родословную связь (отец/мать/супруги) внутри попапа. */
 function relationLine(orig, fromN, toN) {
     if (orig.type !== 'family') return '';
     let text = '';
@@ -110,6 +145,15 @@ function relationLine(orig, fromN, toN) {
     return text ? `<div class="popup-relation">${text}</div>` : '';
 }
 
+/* ГЛАВНАЯ ФУНКЦИЯ ГРАФА.
+   Превращает сырые связи из data.json в рёбра для vis-network.
+   Логика:
+     - если связь «структурная» (родитель/супруг/брат) И группа family включена
+       -> рисуем её родословной (сплошная/пунктирная линия);
+     - иначе, если включена группа relationships -> рисуем её по эмоциям;
+     - если эмоции с двух сторон одинаковые -> одно ребро;
+       если разные -> два изогнутых ребра (по одному на каждую сторону).
+   Результат: массив объектов для vis.DataSet. */
 function makeVisualEdges(data, visible) {
     const result = [];
     const seenSym = new Set();
@@ -200,6 +244,7 @@ function makeVisualEdges(data, visible) {
     return result;
 }
 
+/* Собирает содержимое попапа для клика по ребру. */
 function buildEdgePopup(visEdge, data) {
     const orig = visEdge._origEdge;
     const fromN = data.nodes.find(n => n.id === orig.from);
@@ -244,7 +289,7 @@ function buildEdgePopup(visEdge, data) {
     const galleryHTML = imgs.length ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
             ${imgs.map(i =>
-                `<img src="${i.src}" style="width:80px;height:80px;object-fit:cover;border-radius:2px;border:2px solid #fdfaf0;box-shadow:0 1px 3px rgba(80,55,25,0.15)">`
+                `<img src="${i.src}" style="width:80px;height:80px;object-fit:cover;border-radius:2px;border:2px solid #ffffff;box-shadow:0 1px 3px rgba(0,0,0,0.18)">`
             ).join('')}
         </div>` : '';
 
@@ -260,7 +305,7 @@ fetch('data.json')
             return {
                 id: n.id, label: n.label, image: n.image,
                 shape: 'image', size: 35, borderWidth: 2,
-                color: { border: '#9b3a2f' },
+                color: { border: '#141414' },
                 font: NODE_FONT,
                 x: Math.cos(angle) * INITIAL_RADIUS,
                 y: Math.sin(angle) * INITIAL_RADIUS
@@ -310,7 +355,7 @@ fetch('data.json')
                 const galleryHTML = imgs.length ? `
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
                         ${imgs.slice(0, 4).map(i =>
-                            `<img src="${i.src}" style="width:60px;height:60px;object-fit:cover;border-radius:2px;border:2px solid #fdfaf0;box-shadow:0 1px 3px rgba(80,55,25,0.15)">`
+                            `<img src="${i.src}" style="width:60px;height:60px;object-fit:cover;border-radius:2px;border:2px solid #ffffff;box-shadow:0 1px 3px rgba(0,0,0,0.18)">`
                         ).join('')}
                     </div>` : '';
 
@@ -336,6 +381,7 @@ fetch('data.json')
     })
     .catch(err => console.error('Ошибка загрузки:', err));
 
+/* Перерисовывает рёбра при переключении чекбоксов в панели. */
 function rebuildEdges() {
     if (!appData) return;
     hidePopup();
@@ -344,6 +390,7 @@ function rebuildEdges() {
     resetHighlight();
 }
 
+/* Клик по узлу: оставляет яркими сам узел и его соседей, остальные гасит. */
 function highlightNode(nodeId, data) {
     const connected = [nodeId];
     data.edges.forEach(e => {
@@ -355,11 +402,12 @@ function highlightNode(nodeId, data) {
     })));
     edges.update(edges.get().map(e => {
         const involved = e._origEdge.from === nodeId || e._origEdge.to === nodeId;
-        const c = involved ? e._origColor : 'rgba(120,95,60,0.15)';
+        const c = involved ? e._origColor : 'rgba(140,140,140,0.18)';
         return { id: e.id, color: { color: c, highlight: c, hover: c } };
     }));
 }
 
+/* Клик по ребру: яркими остаются только его концы и оно само. */
 function highlightEdge(visEdgeId) {
     const visEdge = edges.get(visEdgeId);
     if (!visEdge) return;
@@ -369,11 +417,12 @@ function highlightEdge(visEdgeId) {
     })));
     edges.update(edges.get().map(e => {
         const isThis = e.id === visEdgeId || e._origEdge.id === visEdge._origEdge.id;
-        const c = isThis ? e._origColor : 'rgba(120,95,60,0.15)';
+        const c = isThis ? e._origColor : 'rgba(140,140,140,0.18)';
         return { id: e.id, color: { color: c, highlight: c, hover: c } };
     }));
 }
 
+/* Сбрасывает подсветку — возвращает все цвета как были. */
 function resetHighlight() {
     nodes.update(nodes.get().map(n => ({ id: n.id, opacity: 1 })));
     edges.update(edges.get().map(e => {
@@ -382,6 +431,7 @@ function resetHighlight() {
     }));
 }
 
+/* Строит панель фильтров слева: чекбоксы групп + легенда цветов. */
 function buildTypePanel() {
     const panel = document.getElementById('type-panel');
     if (!panel) return;

@@ -2,28 +2,40 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Каталог персонажей</title>
+    <!-- Оформление каталога — в css/style.css + css/neutral.css -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <nav>
-        <span class="logo">✦ Character Graph</span>
-        <a href="index.html">Главная</a>
-        <a href="graph.html">Граф</a>
-    </nav>
 
-    <div class="catalog">
+    <!-- ШАПКА: одинаковая на всех страницах. Текст/ссылки меняешь здесь -->
+    <header class="site-header">
+        <span class="logo">✦ Character Graph</span>
+        <nav class="site-nav">
+            <a href="index.html">Главная</a>
+            <a href="graph.html">Граф</a>
+            <a href="catalog.html">Каталог</a>
+        </nav>
+    </header>
+
+    <main class="catalog">
         <h1>Все персонажи</h1>
 
+        <!-- Тообер каталога:
+             #search       — поле поиска по имени
+             #tag-filters  — кнопки тегов (названия берутся из data.json) -->
         <div class="catalog-toolbar">
             <input type="text" id="search" placeholder="Поиск по имени…">
             <div id="tag-filters" class="tag-filters"></div>
-            <button class="btn secondary" id="clear-filters">Сбросить</button>
+            <button class="btn secondary" id="clear-filters">Сбросить;</button>
         </div>
 
-        <div id="list">Загрузка…</div>
-    </div>
+        <!-- Список персонажей — наполняется из js/catalog.js -->
+        <div id="list">Загружаю…</div>
+    </main>
 
+    <!-- Логика каталога -->
     <script src="js/catalog.js"></script>
 </body>
 </html>
