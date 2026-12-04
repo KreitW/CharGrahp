@@ -2,23 +2,50 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width = device-width, initial-scale = 1">
     <title>Character Graph</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class = "home">
+    <header class="site-header">
+        <span class="logo">Character Graphs</span>
+        <nav class="site-nav">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="graph.html">Основной граф</a>
+        </nav>
+    </header>
 
-    <main class="hero">
-        <img src="images/avatar.jpg" alt="avatar" class="avatar" onerror="this.style.display='none'">
-        <h1>Привет, я собираю персонажей</h1>
-        <p>
-            Здесь живут герои моих историй. Можно посмотреть их связи в виде
-            интерактивного графа — тянуть, крутить, кликать. А можно зайти в
-            каталог и почитать подробности.
-        </p>
-        <div class="buttons">
-            <a href="graph.html" class="btn">🕸️ Открыть граф</a>
-            <a href="catalog.html" class="btn secondary">📖 Каталог персонажей</a>
-        </div>
+    <main>
+        <section class="hero-banner">
+            <div class="banner-clop" aria-hidden="true">
+                <img src="images/avatar.jpg" alt="">
+            </div>
+
+            <div class="banner-content">
+                <h1 class="banner-title">Meow</h1>
+                <p class="banner-lead">Что-то</p>
+                <p class="banner-sub">Ещё что-то</p>
+
+                <div class="buttons">
+                    <a href="graph.html">Открыть основной граф</a>
+                    <a href="catalog.html">Открыть каталог персонажей</a>
+                </div>
+            </div>
+
+            <img class="banner-art" src="images/avatar.jpg" alt="">
+
+            <figure class="sticker-A">
+                <img src="images/character-1.jpg" alt="">
+                <figcaption>Фринк</figcaption>
+            </figure>
+            <figure class="sticker-A">
+                <img src="images/character-2.jpg" alt="">
+                <figcaption>Эмлу</figcaption>
+            </figure>
+        </section>
+
+        <section class="home-spacer"></section>
     </main>
 </body>
 </html>
