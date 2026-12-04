@@ -1066,13 +1066,47 @@ details.block h2 { display: none; }
 .banner-content {
     position: relative;
     z-index: 2; 
-    max-width: 500px;
-    margin-left: 40%;
+    
+    /* Увеличиваем ширину плашки (было 500px) */
+    width: 100%;
+    max-width: 500px; 
+    
+    /* Центрируем сам блок на экране (сдвиг вправо, чтобы не задеть персонажа) */
+    margin-left: 37%; 
     margin-bottom: 10%;
-    margin-right: 6vw;
-    padding: 40px;
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(4px);
+    
+    /* Увеличиваем внутренние отступы, чтобы текст "дышал" */
+    padding: 50px 40px;
+    
+    background: rgba(255, 255, 255, 0.75); /* Чуть плотнее фон для читаемости */
+    backdrop-filter: blur(8px);
+    border-radius: 4px; /* Легкое скругление углов */
+    
+    /* ГЛАВНОЕ: Выравниваем весь текст и кнопки по центру */
+    text-align: center; 
+}
+
+/* Настраиваем заголовок */
+.banner-title {
+    font-size: clamp(2.5rem, 5vw, 4rem); /* Адаптивный размер шрифта */
+    margin-bottom: 20px;
+}
+
+/* Настраиваем мелкий текст */
+.banner-sub {
+    font-size: 1.05em;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0 auto 35px auto; /* Отступ снизу до кнопок */
+    max-width: 90%; /* Чтобы текст не растягивался на всю ширину плашки */
+}
+
+/* Контейнер для кнопок */
+.buttons {
+    display: flex;
+    gap: 20px; /* Расстояние между кнопками */
+    justify-content: center; /* Центрируем кнопки */
+    flex-wrap: wrap; /* Если экран узкий, они перенесутся на новую строку */
 }
 
 /* ---------- СЛОЙ 3: ПЕРСОНАЖ (ОСНОВА) ---------- */
@@ -1122,7 +1156,7 @@ details.block h2 { display: none; }
 .sticker {
     position: absolute;
     z-index: 10;
-    width: 550px; /* ШИРИНА ПОДЛОЖКИ (всей наклейки) */
+    width: 400px; /* ШИРИНА ПОДЛОЖКИ (всей наклейки) */
     margin: 0;
     cursor: pointer;
     
@@ -1154,9 +1188,9 @@ details.block h2 { display: none; }
     top: 50%;
     left: 50%;
     /* Сдвигаем на -50% его собственных размеров и добавляем легкий наклон */
-    transform: translate(-50%, -55%) rotate(-3deg); 
+    transform: translate(-60%, -40%) rotate(-3deg); 
     
-    width: 90%; /* Ширина фото относительно подложки (65% - значит оно меньше рамки) */
+    width: 65%; /* Ширина фото относительно подложки (65% - значит оно меньше рамки) */
     height: auto;
     display: block;
     
@@ -1190,7 +1224,7 @@ details.block h2 { display: none; }
 }
 
 .sticker--b {
-    right: 10%;
+    right: 15%;
     bottom: 20%;
     transform: rotate(-12deg);
 }
