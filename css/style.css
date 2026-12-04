@@ -1103,7 +1103,7 @@ details.block h2 { display: none; }
 .char-top {
     position: absolute;
     z-index: 5; 
-    left: 30%; 
+    left: 10%; 
     bottom: -10%; 
     height: 80%; 
     pointer-events: none;
@@ -1196,9 +1196,9 @@ details.block h2 { display: none; }
 }
 
 .deco--b {
-    right: 50%;
-    bottom: 50%;
-    width: 200px; /* Увеличено! */
+    right: 70%;
+    bottom: 60%;
+    width: 500px; /* Увеличено! */
     animation-delay: 1.5s; 
 }
 
