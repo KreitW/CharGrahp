@@ -4,35 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Character Graph</title>
-    <!-- Единый файл стилей для всего сайта -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="home">
 
-        <!-- ===== ШАПКА: одинаковая на всех страницах =====
-         Логотип-текст убран (по макету), навигация по центру,
-         справа — служебные кнопки «Наклейки» и «Сделать больше». -->
     <header class="site-header">
         <nav class="site-nav">
             <a href="index.html">Главная</a>
             <a href="graph.html">Граф</a>
             <a href="catalog.html">Каталог</a>
         </nav>
-        <!--<div class="site-actions">
-            <a href="catalog.html" class="btn btn--small">Наклейки</a>
-            <a href="catalog.html" class="btn btn--small">Сделать больше</a>
-        </div>-->
     </header>
 
     <main>
         <section class="hero-banner">
 
-            <!-- слой 1: фоновая картинка, обрезанная границами баннера -->
-            <div class="banner__clip" aria-hidden="true">
+            <!-- ===== СЛОЙ 0: ПОРВАННАЯ БУМАГА =====
+                 Картинка чуть больше баннера (inset: -18px),
+                 чтобы рваные края выходили за границы
+                 и было видно, что это именно бумага. -->
+            <div class="banner__paper" aria-hidden="true">
                 <img src="images/BannerBackOne.jpg" alt="">
             </div>
 
-            <!-- слой 2: текст и кнопки -->
+            <!-- ===== СЛОЙ 3: ПЕРСОНАЖ, ТОРЧИТ ИЗ-ЗА КРАЯ =====
+                 Стоит слева, вылезает вверх за границу.
+                 Какая именно часть видна — решает clip-path.
+                 Сейчас показан верхний правый кусок
+                 (как будто рука / плечо торчит из-за края).
+                 Меняй inset(top right bottom left) под свой рисунок. -->
+            <div class="banner__character" aria-hidden="true">
+                <img src="images/Im-Leo-ref.jpg" alt="">
+            </div>
+
+            <!-- ===== СЛОЙ 2: ТЕКСТ ===== -->
             <div class="banner__content">
                 <h1 class="banner__title">Meow</h1>
                 <p class="banner__lead">Здесь живут герои моих историй.</p>
@@ -46,18 +51,27 @@
                 </div>
             </div>
 
-            <!-- слой 3: тот же рисунок целиком, вылезает за нижний край -->
-            <img class="banner__art" src="images/Im-Leo-ref.jpg" alt="">
+            <!-- ===== СЛОЙ 4: ФОТО-РАМКИ СПРАВА =====
+                 Каждая рамка = 3 слоя:
+                   1) .photo-frame__backdrop — подложка (сюда можно
+                      вписать свою картинку рамки через background-image)
+                   2) .photo-frame__photo     — сама фотография
+                   3) .photo-frame__deco      — движущееся украшение
+                                                 (цветочек, звёздочка, ленточка) -->
+            <figure class="photo-frame photo-frame--a">
+                <div class="photo-frame__backdrop" aria-hidden="true"></div>
+                <img class="photo-frame__photo" src="images/character-1.jpg" alt="Мира">
+                <img class="photo-frame__deco" src="images/deco-flower.png" alt="" aria-hidden="true">
+                <figcaption class="photo-frame__caption">Мира</figcaption>
+            </figure>
 
-            <!-- наклейки-селфи -->
-            <figure class="sticker sticker--a">
-                <img src="images/character-1.jpg" alt="Мира">
-                <figcaption>Мира</figcaption>
+            <figure class="photo-frame photo-frame--b">
+                <div class="photo-frame__backdrop" aria-hidden="true"></div>
+                <img class="photo-frame__photo" src="images/character-2.jpg" alt="Каэль">
+                <img class="photo-frame__deco" src="images/deco-star.png" alt="" aria-hidden="true">
+                <figcaption class="photo-frame__caption">Каэль</figcaption>
             </figure>
-            <figure class="sticker sticker--b">
-                <img src="images/character-2.jpg" alt="Каэль">
-                <figcaption>Каэль</figcaption>
-            </figure>
+
         </section>
 
         <section class="home-spacer"></section>
