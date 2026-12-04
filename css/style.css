@@ -1030,7 +1030,7 @@ details.block h2 { display: none; }
     z-index: 1;
     /* Картинка растянется на всю ширину монитора */
     background: url('/images/home/backk.jpg') center/cover no-repeat;
-    background-color: #e8e2d5;
+    background-color: #532dac;
 }
 
 /* Слой 2: Текст. Чтобы он не прилипал к краям монитора, 
