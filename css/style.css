@@ -4,6 +4,14 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+Garamond:wght@600;700&display=swap');
 
+/* Убираем стандартные отступы браузера, чтобы ничего не сжимало баннер */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden; /* Защита от горизонтальной прокрутки */
+}
+
 /* ---------- 1. ПАЛИТРА ---------- */
 :root {
     --bg:            #ffffff;
@@ -1020,7 +1028,7 @@ details.block h2 { display: none; }
     inset: 0; 
     z-index: 1;
     /* Картинка растянется на всю ширину монитора */
-    background: url('images/torn-paper.jpg') center/cover no-repeat;
+    background: url('/images/home/back.png') center/cover no-repeat;
     background-color: #e8e2d5;
 }
 
