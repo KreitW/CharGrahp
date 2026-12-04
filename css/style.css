@@ -1003,13 +1003,15 @@ details.block h2 { display: none; }
 
 .hero-banner {
     position: relative;
-    overflow: visible; /* Разрешаем наклейкам и рукам вылезать */
-    min-height: 600px; 
+    overflow: visible; /* Разрешаем наклейкам и рукам вылезать за края */
+    min-height: 80vh; /* Баннер будет занимать 80% высоты экрана (можно поменять на 600px) */
+    width: 100%;       /* Растягиваем на всю ширину */
+    max-width: 100%;   /* Убираем ограничение в 1400px */
+    margin: 0;         /* Убираем отступы по бокам */
     display: flex;
     align-items: center;
-    padding: 60px 6vw;
-    margin: 40px auto;
-    max-width: 1400px;
+    padding: 80px 6vw; /* Внутренние отступы, чтобы текст не прилипал к краям монитора */
+    box-sizing: border-box; /* Чтобы padding не создавал горизонтальную прокрутку */
     user-select: none;
 }
 
