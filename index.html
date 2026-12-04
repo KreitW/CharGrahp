@@ -2,60 +2,50 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width = device-width, initial-scale = 1">
     <title>Character Graph</title>
-    <!-- Единый файл стилей для всего сайта -->
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="home">
-
+<body class = "home">
     <header class="site-header">
-        <span class="logo">✦ Character Graph</span>
+        <span class="logo">Character Graphs</span>
         <nav class="site-nav">
             <a href="index.html">Главная</a>
-            <a href="graph.html">Граф</a>
             <a href="catalog.html">Каталог</a>
+            <a href="graph.html">Основной граф</a>
         </nav>
     </header>
 
     <main>
         <section class="hero-banner">
-
-            <!-- слой 1: фоновая картинка, обрезанная границами баннера -->
-            <div class="banner__clip" aria-hidden="true">
-                <img src="images/Im-Leo-ref.jpg" alt="">
+            <div class="banner-clop" aria-hidden="true">
+                <img src="images/avatar.jpg" alt="">
             </div>
 
-            <!-- слой 2: текст и кнопки -->
-            <div class="banner__content">
-                <h1 class="banner__title">Meow</h1>
-                <p class="banner__lead">Здесь живут герои моих историй.</p>
-                <p class="banner__sub">
-                    Можно посмотреть их связи в виде интерактивного графа — тянуть, крутить, кликать,
-                    а можно зайти в каталог и почитать подробнее.
-                </p>
+            <div class="banner-content">
+                <h1 class="banner-title">Meow</h1>
+                <p class="banner-lead">Что-то</p>
+                <p class="banner-sub">Ещё что-то</p>
+
                 <div class="buttons">
-                    <a href="graph.html" class="btn">🕸️ Открыть граф</a>
-                    <a href="catalog.html" class="btn btn--light">📖 Каталог персонажей</a>
+                    <a href="graph.html">Открыть основной граф</a>
+                    <a href="catalog.html">Открыть каталог персонажей</a>
                 </div>
             </div>
 
-            <!-- слой 3: тот же рисунок целиком, вылезает за нижний край -->
-            <img class="banner__art" src="images/Im-Leo-ref.jpg" alt="">
+            <img class="banner-art" src="images/avatar.jpg" alt="">
 
-            <!-- наклейки-селфи -->
-            <figure class="sticker sticker--a">
-                <img src="images/character-1.jpg" alt="Мира">
-                <figcaption>Мира</figcaption>
+            <figure class="sticker-A">
+                <img src="images/character-1.jpg" alt="">
+                <figcaption>Фринк</figcaption>
             </figure>
-            <figure class="sticker sticker--b">
-                <img src="images/character-2.jpg" alt="Каэль">
-                <figcaption>Каэль</figcaption>
+            <figure class="sticker-A">
+                <img src="images/character-2.jpg" alt="">
+                <figcaption>Эмлу</figcaption>
             </figure>
         </section>
 
         <section class="home-spacer"></section>
     </main>
-
 </body>
 </html>
