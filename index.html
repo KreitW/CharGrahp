@@ -17,49 +17,44 @@
     </header>
 
     <main>
-        <!-- Баннер: всему, что внутри, разрешено вылезать за границы -->
+        <!-- Баннер. Overflow: visible разрешает наклейкам и рукам вылезать наружу -->
         <section class="hero-banner">
 
-            <!-- СЛОЙ 1: Подложка -->
+            <!-- СЛОЙ 1: Подложка (Фон). Всегда по размеру баннера. -->
             <div class="banner-bg" aria-hidden="true"></div>
 
-            <!-- СЛОЙ 2: Персонаж (стоит на подложке и вылезает вверх) -->
-            <div class="banner-char" aria-hidden="true">
-                <img src="images/home/Meback.png" alt="Персонаж">
-            </div>
-
-            <!-- СЛОЙ 3: Текст и кнопки -->
+            <!-- СЛОЙ 2: Текст и кнопки -->
             <div class="banner-content">
                 <h1 class="banner-title">Meow</h1>
-                <p class="banner-lead">Здесь живут герои моих историй.</p>
-                <p class="banner-sub">
-                    Можно посмотреть их связи в виде интерактивного графа — тянуть, крутить, кликать,
-                    а можно зайти в каталог и почитать подробнее.
-                </p>
+                <p class="banner-sub">Здесь живут герои моих историй. Можно посмотреть их связи в виде интерактивного графа.</p>
                 <div class="buttons">
                     <a href="graph.html" class="btn">🕸️ Открыть граф</a>
-                    <a href="catalog.html" class="btn btn--light">📖 Каталог персонажей</a>
                 </div>
             </div>
 
-            <!-- СЛОЙ 4: Края подложки (кладутся ПОВЕРХ персонажа, чтобы он выходил из-за них) -->
-            <!-- Если у тебя нет отдельной картинки с краями, этот блок можно удалить -->
-            <div class="banner-edges" aria-hidden="true"></div>
+            <!-- СЛОЙ 3: Персонаж — ОСНОВА (тело, которое внутри) -->
+            <div class="char-base" aria-hidden="true">
+                <img src="images/home/Meback.png" alt="Тело персонажа">
+            </div>
 
-            <!-- СЛОЙ 5: Наклейки (фото) -->
+            <!-- СЛОЙ 4: ГРАНИЦЫ БАННЕРА (Рамка/края) -->
+            <!-- Перекрывает текст и тело персонажа. В CSS это картинка с прозрачной серединой -->
+            <div class="banner-frame" aria-hidden="true"></div>
+
+            <!-- СЛОЙ 5: Персонаж — ВЕРХНЯЯ ЧАСТЬ (рука, голова) -->
+            <!-- Лежит ПОВЕРХ рамки, поэтому может вылезать за края -->
+            <div class="char-top" aria-hidden="true">
+                <img src="images/home/Mefront.png" alt="Голова/рука персонажа">
+            </div>
+
+            <!-- СЛОЙ 5: Наклейки (тоже поверх рамки) -->
             <figure class="sticker sticker--a">
                 <img src="images/character-1.jpg" alt="Мира">
                 <figcaption>Мира</figcaption>
             </figure>
 
-            <figure class="sticker sticker--b">
-                <img src="images/character-2.jpg" alt="Каэль">
-                <figcaption>Каэль</figcaption>
-            </figure>
-
-            <!-- СЛОЙ 6: Анимированные элементы (поверх всего) -->
-            <img class="deco-spin" src="images/deco-star.png" alt="" aria-hidden="true">
-            <img class="deco-sway" src="images/deco-flower.png" alt="" aria-hidden="true">
+            <!-- СЛОЙ 6: Анимированный декор (поверх всего) -->
+            <img class="deco" src="images/deco-star.png" alt="" aria-hidden="true">
 
         </section>
 

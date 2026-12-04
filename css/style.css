@@ -1003,105 +1003,95 @@ details.block h2 { display: none; }
 
 .hero-banner {
     position: relative;
-    overflow: visible; /* Главное правило: разрешаем слоям вылезать за края */
-    min-height: 600px; /* Фиксированная высота, чтобы не прыгало */
+    overflow: visible; /* Разрешаем наклейкам и рукам вылезать */
+    min-height: 600px; 
     display: flex;
     align-items: center;
     padding: 60px 6vw;
     margin: 40px auto;
     max-width: 1400px;
-    /* Отключаем выделение мышки, чтобы не мешало кликать по кнопкам */
     user-select: none;
 }
 
-/* ---------- СЛОЙ 1: ПОДЛОЖКА (Фон) ---------- */
+/* ---------- СЛОЙ 1: ПОДЛОЖКА ---------- */
 .banner-bg {
     position: absolute;
-    inset: 0; /* Занимает ровно весь баннер */
+    inset: 0; /* Занимает ровно баннер, не вылезает */
     z-index: 1;
-    background-image: url('../images/home/back.png'); /* Твоя рваная бумага */
-    background-size: cover;
-    background-position: center;
-    background-color: #e8e2d5; /* Запасной цвет, если картинка не загрузится */
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-    /* Если края бумаги должны быть неровными, используй mask-image или clip-path здесь */
+    background: url('../images/home/back.png') center/cover no-repeat;
+    background-color: #e8e2d5;
 }
 
-/* ---------- СЛОЙ 2: ПЕРСОНАЖ ---------- */
-.banner-char {
-    position: absolute;
-    z-index: 2; /* Над подложкой */
-    left: 10%; /* Отступ слева */
-    bottom: 0; /* Стоит на нижнем крае */
-    height: 115%; /* Вылезает на 15% выше верхнего края баннера */
-    pointer-events: none; /* Чтобы не мешал кликам */
-}
-
-.banner-char img {
-    height: 100%;
-    width: auto; /* Размер картинки подстроится сам */
-    display: block;
-    filter: grayscale(1) contrast(1.05);
-}
-
-/* ---------- СЛОЙ 3: ТЕКСТ ---------- */
+/* ---------- СЛОЙ 2: ТЕКСТ ---------- */
 .banner-content {
     position: relative;
-    z-index: 3; /* Над персонажем */
-    max-width: 600px;
-    margin-left: auto; /* Сдвигаем текст вправо, чтобы не перекрывал персонажа */
-    margin-right: 5%;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.4); /* Полупрозрачный фон для читаемости */
-    padding: 30px;
-    backdrop-filter: blur(3px);
-    border-radius: 8px;
+    z-index: 2; 
+    max-width: 500px;
+    margin-left: 50%; /* Сдвигаем вправо, чтобы освободить место персонажу */
 }
 
-.banner-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(3rem, 6vw, 5rem);
-    line-height: 1;
-    margin: 0 0 15px;
-}
-
-.banner-lead { font-size: 1.15em; margin: 0 0 10px; }
-.banner-sub { font-size: .98em; line-height: 1.6; color: var(--muted); margin: 0 0 25px; }
-
-.buttons {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-/* ---------- СЛОЙ 4: КРАЯ ПОДЛОЖКИ (опционально) ---------- */
-.banner-edges {
+/* ---------- СЛОЙ 3: ПЕРСОНАЖ (ОСНОВА) ---------- */
+.char-base {
     position: absolute;
-    inset: 0;
-    z-index: 4; /* ПОВЕРХ персонажа */
+    z-index: 3; 
+    left: 10%;
+    bottom: 0; /* Стоит на нижней границе */
+    height: 100%; /* Рост по высоте баннера */
     pointer-events: none;
-    background: url('../images/home/backfront.png') center/cover no-repeat;
-    /* Если у тебя есть PNG, где нарисованы ТОЛЬКО рваные края (без фона),
-       и ты хочешь, чтобы персонаж прятался за ними — вставь сюда: */
-    /* background: url('images/torn-edges-foreground.png') center/cover no-repeat; */
 }
 
-/* ---------- СЛОЙ 5: НАКЛЕЙКИ (ФОТО) ---------- */
+.char-base img {
+    height: 100%;
+    width: auto;
+    display: block;
+}
+
+/* ---------- СЛОЙ 4: ГРАНИЦЫ (РАМКА) ---------- */
+.banner-frame {
+    position: absolute;
+    inset: -10px; /* Рамка может быть чуть больше баннера для объема */
+    z-index: 4; /* ПЕРЕКРЫВАЕТ текст и тело персонажа */
+    pointer-events: none;
+    /* Картинка рваных краёв с прозрачной серединой. 
+       Если картинки пока нет, этот слой просто пропустит клики */
+    background: url('../images/home/backfront.png') center/100% 100% no-repeat;
+}
+
+/* ---------- СЛОЙ 5: ВЕРХНЯЯ ЧАСТЬ ПЕРСОНАЖА ---------- */
+.char-top {
+    position: absolute;
+    z-index: 5; /* ПОВЕРХ рамки */
+    left: 15%; /* Выравниваем относительно тела */
+    bottom: 50%; /* Позиционируем руку или голову */
+    height: 80%; /* Размер верхней части */
+    pointer-events: none;
+    /* Анимация для руки/головы */
+    animation: float 3s ease-in-out infinite;
+}
+
+.char-top img {
+    height: 100%;
+    width: auto;
+    display: block;
+}
+
+/* ---------- СЛОЙ 5: НАКЛЕЙКИ ---------- */
 .sticker {
     position: absolute;
-    z-index: 5; /* Поверх краев и персонажа */
+    z-index: 5; /* Поверх рамки, могут свисать наружу */
     width: 160px;
     background: #ffffff;
-    padding: 10px 10px 35px; /* Снизу место под подпись */
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    padding: 10px 10px 35px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     margin: 0;
+    /* Анимация покачивания для наклеек */
+    animation: sway 5s ease-in-out infinite;
 }
 
 .sticker img {
     display: block;
     width: 100%;
-    aspect-ratio: 1 / 1; /* Фото всегда квадратное */
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     filter: grayscale(1);
 }
@@ -1112,60 +1102,38 @@ details.block h2 { display: none; }
     width: 100%;
     text-align: center;
     font-size: 0.9em;
-    color: #333;
 }
 
-/* Позиции наклеек */
 .sticker--a {
-    right: 12%;
-    top: 5%;
-    transform: rotate(6deg);
-}
-.sticker--b {
-    right: 25%;
-    bottom: 10%;
-    transform: rotate(-4deg);
+    right: 10%;
+    top: -5%; /* Свисает сверху за границу баннера */
+    transform: rotate(5deg);
 }
 
-/* ---------- СЛОЙ 6: АНИМИРОВАННЫЕ ЭЛЕМЕНТЫ ---------- */
-.deco-spin, .deco-sway {
+/* ---------- СЛОЙ 6: ДЕКОР ---------- */
+.deco {
     position: absolute;
-    z-index: 6; /* Самый верхний слой */
-    pointer-events: none;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
-}
-
-.deco-spin {
-    right: 8%;
-    top: 15%;
-    width: 50px;
-    animation: spin 12s linear infinite; /* Вращается */
-}
-
-.deco-sway {
+    z-index: 6;
     right: 5%;
-    bottom: 15%;
+    bottom: -10%; /* Тоже вылезает за границы */
     width: 60px;
-    animation: sway 4s ease-in-out infinite; /* Качается */
-    transform-origin: top center;
+    pointer-events: none;
+    animation: spin 10s linear infinite;
+}
+
+/* --- АНИМАЦИИ --- */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+}
+
+@keyframes sway {
+    0%, 100% { transform: rotate(3deg); }
+    50%      { transform: rotate(7deg); }
 }
 
 @keyframes spin {
     100% { transform: rotate(360deg); }
-}
-
-@keyframes sway {
-    0%, 100% { transform: rotate(-15deg); }
-    50%      { transform: rotate(15deg); }
-}
-
-/* --- АДАПТИВ (для телефонов) --- */
-@media (max-width: 900px) {
-    .hero-banner { min-height: 500px; padding: 40px 4vw; margin: 20px auto; }
-    .banner-char { left: -10%; height: 100%; opacity: 0.5; } /* Уводим на фон */
-    .banner-content { margin: 0 auto; padding: 20px; }
-    .sticker { display: none; } /* Прячем наклейки на мобилках */
-    .deco-spin, .deco-sway { width: 30px; }
 }
 
 /* ==========================================================
