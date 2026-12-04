@@ -1078,14 +1078,14 @@ details.block h2 { display: none; }
 .char-base {
     position: absolute;
     z-index: 3; 
-    left: 10%;
+    left: 0%;
     bottom: 10%; 
     height: 100%; 
     pointer-events: none;
 }
 
 .char-base img {
-    height: 150%;
+    height: 125%;
     width: auto;
     display: block;
 }
