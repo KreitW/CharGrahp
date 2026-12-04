@@ -1078,14 +1078,14 @@ details.block h2 { display: none; }
 .char-base {
     position: absolute;
     z-index: 3; 
-    left: 0%;
+    left: -20%;
     bottom: 10%; 
     height: 100%; 
     pointer-events: none;
 }
 
 .char-base img {
-    height: 125%;
+    height: 100%;
     width: auto;
     display: block;
 }
@@ -1104,14 +1104,14 @@ details.block h2 { display: none; }
     position: absolute;
     z-index: 5; 
     left: 30%; 
-    bottom: 10%; 
+    bottom: -10%; 
     height: 80%; 
     pointer-events: none;
     animation: float 3s ease-in-out infinite;
 }
 
 .char-top img {
-    height: 150%;
+    height: 120%;
     width: auto;
     display: block;
 }
@@ -1196,9 +1196,9 @@ details.block h2 { display: none; }
 }
 
 .deco--b {
-    right: 30%;
-    bottom: 5%;
-    width: 140px; /* Увеличено! */
+    right: 50%;
+    bottom: 50%;
+    width: 200px; /* Увеличено! */
     animation-delay: 1.5s; 
 }
 
