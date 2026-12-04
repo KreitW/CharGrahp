@@ -1027,7 +1027,7 @@ details.block h2 { display: none; }
 */
 .banner__paper {
     position: absolute;
-    inset: -18px;                 /* ← насколько бумага вылезает за баннер */
+    inset: -40px;                 /* ← насколько бумага вылезает за баннер */
     z-index: 0;
     pointer-events: none;
     /* мягкая тень — «бумага лежит на столе» */
@@ -1102,7 +1102,7 @@ details.block h2 { display: none; }
     height: 130%;                 /* выше баннера — торчит вверх */
     z-index: 3;
     pointer-events: none;
-    clip-path: inset(0 0 55% 0);  /* ← главный переключатель */
+    clip-path: inset(0 0 0 0);  /* ← главный переключатель */
     filter: grayscale(1) contrast(1.05)
             drop-shadow(0 10px 24px rgba(0, 0, 0, 0.18));
 }
