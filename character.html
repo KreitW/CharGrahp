@@ -11,14 +11,22 @@
 </head>
 <body class="char-page">
 
-    <!-- ===== ШАПКА: одинаковая на всех страницах -->
+    <!-- ===== ШАПКА: одинаковая на всех страницах =====
+         Логотип-текст убран (по макету), навигация по центру,
+         справа — служебные кнопки «Наклейки» и «Сделать больше». -->
+        <!-- ===== ШАПКА: одинаковая на всех страницах =====
+         Логотип-текст убран (по макету), навигация по центру,
+         справа — служебные кнопки «Наклейки» и «Сделать больше». -->
     <header class="site-header">
-        <span class="logo">✦ Character Graph</span>
         <nav class="site-nav">
             <a href="index.html">Главная</a>
             <a href="graph.html">Граф</a>
             <a href="catalog.html">Каталог</a>
         </nav>
+        <div class="site-actions">
+            <a href="catalog.html" class="btn btn--small">Наклейки</a>
+            <a href="catalog.html" class="btn btn--small">Сделать больше</a>
+        </div>
     </header>
 
     <main class="char-main">
@@ -53,28 +61,36 @@
             <div class="family-wrap">
                 <div class="family-graph" id="family-graph"></div>
                 <aside class="family-legend">
-                    <h4>Поменвление</h4>
-                    <div class="legend-row"><span class="legend-line" style="background:#5a5a5a"></span>Общаются</div>
-                    <div class="legend-row"><span class="legend-line" style="background:#b0b0b0"></span>Не оЯщаются</div>
+                    <!-- ЛЕГЕНДА РОДСТВА.
+                         Правки по макету:
+                         • «Общаются / Не общаются» — по линии связи;
+                         • «Сёстры/Братья» заменено на «Родственники»;
+                         • «Отец/Мать» заменено на «Родитель»;
+                         • «Псевдо-родство» — пунктиром;
+                         • строка «Развод» убрана (линии без развода не рисуем). -->
+                    <h4>Родство</h4>
+                    <div class="legend-row"><span class="legend-line" style="background:#5a5a5a"></span>Родственники</div>
+                    <div class="legend-row"><span class="legend-line" style="background:#b0b0b0"></span>Не общаются</div>
                     <div class="legend-row"><span class="legend-line dashed"></span>Псевдо-родство</div>
-                    <div class="legend-row"><span class="legend-line dashed-thick"></span>Разавод</div>
-                    <div class="legend-row"><span class="legend-arrow">→</span>Родитель → реЯёнок</div>
-                    <h4 style="margin-top:22px">Чувства</div>
-                    <div class="legend-row"><span class="color-dot" style="background:#a63551"></span>Сюбовь</div>
+                    <div class="legend-row"><span class="legend-arrow">→</span>Родитель → ребёнок</div>
+                    <h4 style="margin-top:22px">Чувства</h4>
+                    <div class="legend-row"><span class="color-dot" style="background:#a63551"></span>Любовь</div>
                     <div class="legend-row"><span class="color-dot" style="background:#c9748c"></span>Симпатия</div>
                     <div class="legend-row"><span class="color-dot" style="background:#4a7a8a"></span>Доверие</div>
                 </aside>
             </div>
         </section>
 
-        <!-- 3b. Связи: рулетка — главная плашка + картинки сбоку -->
+        <!-- 3b. Связи: по макету — фото слева, имя, эмоция на цветной полосе,
+                 описание чувства; справа миниатюра; ниже второй персонаж тем же блоком.
+                 Внизу — лента миниатюр (колесо-рулетка) для переключения связи. -->
         <section class="char-panel panel--relations" data-panel="relations">
             <div class="roulette">
-                <!-- Плашка выбранной связи -->
-                <article class="roulette__main" id="rel-main"></article>
-                <!-- Картинки сбоку (ограничено) -->
+                <!-- Левая колонка: список блоков «персонаж ↔ чувство» -->
+                <div class="roulette__main" id="rel-main"></div>
+                <!-- Правая колонка: миниатюры выбранной связи -->
                 <aside class="roulette__side" id="rel-side"></aside>
-                <!-- Ползунок соседних страниц -->
+                <!-- Лента миниатюр-«рулетка» внизу -->
                 <nav class="roulette__nav" id="rel-nav"></nav>
             </div>
         </section>

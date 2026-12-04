@@ -83,6 +83,18 @@ const GROUPS = {
    Убери 'family', чтобы родословная была выключена, и наоборот. */
 const visibleGroups = new Set(['relationships']);
 
+
+/* Нормализация подписей родственных связей — по макету:
+     • «Отец» / «Мать»   -> «Родитель»
+     • «Сёстры» / «Братья» -> «Родственники»
+   Остальные подписи (например «Опекун») не трогаем. */
+function familyEdgeLabel(e) {
+    if (e.subtype === 'parent') return 'Родитель';
+    if (e.subtype === 'sibling') return 'Родственники';
+    if (e.subtype === 'spouse') return 'Супруги';
+    return e.label || '';
+}
+
 /* Эмоция по умолчанию, если в связи не указана feelings. */
 function defaultMood(e) { return e.subtype || 'indifference'; }
 
@@ -188,7 +200,7 @@ function makeVisualEdges(data, visible) {
 
             result.push({
                 id: e.id, from: e.from, to: e.to,
-                label: e.label || '',
+                label: familyEdgeLabel(e),
                 arrows, dashes, width,
                 color: { color, highlight: color, hover: color },
                 font: EDGE_FONT,
@@ -275,7 +287,7 @@ function buildEdgePopup(visEdge, data) {
 
         title = hasFeelings
             ? `${fromN.label} ${arrow} ${toN.label}`
-            : (orig.label || 'Связь');
+            : (familyEdgeLabel(orig) || 'Связь');
 
         contentHTML = hasFeelings
             ? `<div class="feelings">
@@ -451,12 +463,16 @@ function buildTypePanel() {
         </div>
     `).join('');
 
+    /* ЛЕГЕНДА РОДСТВА (по макету):
+       • «Развод» убран — пунктиром теперь означается только псевдо-родство;
+       • «Общаются / Не общаются» -> «Родственники / Не общаются»;
+       • добавлен «Опекун» (пунктир со стрелкой). */
     const familyLegendHTML = `
-        <div class="legend-row"><span class="legend-line" style="background:${FAMILY_ACTIVE}"></span>Общаются</div>
+        <div class="legend-row"><span class="legend-line" style="background:${FAMILY_ACTIVE}"></span>Родственники</div>
         <div class="legend-row"><span class="legend-line" style="background:${FAMILY_INACTIVE}"></span>Не общаются</div>
         <div class="legend-row"><span class="legend-line dashed" style="border-color:${FAMILY_ACTIVE}"></span>Псевдо-родство</div>
-        <div class="legend-row"><span class="legend-line dashed-thick" style="border-color:${FAMILY_INACTIVE}"></span>Развод</div>
         <div class="legend-row"><span class="legend-arrow">→</span>Родитель → ребёнок</div>
+        <div class="legend-row"><span class="legend-arrow">→</span>Опекун</div>
     `;
 
     panel.innerHTML = `

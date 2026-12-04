@@ -1,8 +1,12 @@
 {
   "tagLabels": {
-    "universe-1": "Вселенная 1", "universe-2": "Вселенная 2",
-    "female": "Девушка", "male": "Парень",
-    "hero": "Герой", "villain": "Злодей", "neutral": "Нейтрал"
+    "universe-1": "Вселенная 1",
+    "universe-2": "Вселенная 2",
+    "female": "Девушка",
+    "male": "Парень",
+    "hero": "Герой",
+    "villain": "Злодей",
+    "neutral": "Нейтрал"
   },
   "nodes": [
     {
@@ -10,7 +14,11 @@
       "label": "Мира",
       "image": "images/character-1.jpg",
       "description": "Главная героиня первой вселенной. Упрямая, тихая, любит сидеть на крышах и смотреть в небо. Постоянно теряется между «надо» и «не хочу».",
-      "tags": [ "universe-1", "female", "hero" ],
+      "tags": [
+        "universe-1",
+        "female",
+        "hero"
+      ],
       "info": {
         "Возраст": "21",
         "Пол": "Женский",
@@ -18,7 +26,15 @@
         "Роль": "Главная героиня",
         "Рост": "168 см",
         "День рождения": "12 марта",
-        "Статус": "Жива"
+        "Статус": "Жива",
+        "Ориентация": "Гетеросексуальная",
+        "Энниаграмма": "2 (I-энгри/энни-грамма 2)",
+        "Тритип": "INFJ"
+      },
+      "photos": {
+        "Ориентация": "images/character-1.jpg",
+        "Энниаграмма": "images/character-1.jpg",
+        "Тритип": "images/character-1.jpg"
       }
     },
     {
@@ -26,14 +42,26 @@
       "label": "Каэль",
       "image": "images/character-2.jpg",
       "description": "Её возлюбленный. Ленивый по жизни, но рядом с Мирой просыпается. Вечно в наушниках и с холодным чаем.",
-      "tags": [ "universe-1", "male", "hero" ],
+      "tags": [
+        "universe-1",
+        "male",
+        "hero"
+      ],
       "info": {
         "Возраст": "22",
         "Пол": "Мужской",
         "Вселенная": "Первая",
         "Роль": "Возлюбленный",
         "Рост": "182 см",
-        "День рождения": "1 августа"
+        "День рождения": "1 августа",
+        "Ориентация": "Гетеросексуальная",
+        "Энниаграмма": "5 (T-энгри)",
+        "Тритип": "INFP"
+      },
+      "photos": {
+        "Ориентация": "images/character-2.jpg",
+        "Энниаграмма": "images/character-2.jpg",
+        "Тритип": "images/character-2.jpg"
       }
     },
     {
@@ -41,7 +69,11 @@
       "label": "Лена",
       "image": "images/character-1.jpg",
       "description": "Мать Миры и Тессы. Уставшая, но сильная. Работает на двух работах, чтобы девочкам было хорошо.",
-      "tags": [ "universe-1", "female", "neutral" ],
+      "tags": [
+        "universe-1",
+        "female",
+        "neutral"
+      ],
       "info": {
         "Возраст": "45",
         "Пол": "Женский",
@@ -55,7 +87,11 @@
       "label": "Орион",
       "image": "images/character-2.jpg",
       "description": "Отец Миры и Тессы. Пропадал из их жизни, но вернулся. Пытается всё исправить — не всегда получается.",
-      "tags": [ "universe-1", "male", "neutral" ],
+      "tags": [
+        "universe-1",
+        "male",
+        "neutral"
+      ],
       "info": {
         "Возраст": "48",
         "Пол": "Мужской",
@@ -69,13 +105,25 @@
       "label": "Тесса",
       "image": "images/character-1.jpg",
       "description": "Младшая сестра Миры. Громкая, живая, любит спорить со всеми подряд.",
-      "tags": [ "universe-1", "female", "hero" ],
+      "tags": [
+        "universe-1",
+        "female",
+        "hero"
+      ],
       "info": {
         "Возраст": "17",
         "Пол": "Женский",
         "Вселенная": "Первая",
         "Роль": "Младшая сестра",
-        "Рост": "162 см"
+        "Рост": "162 см",
+        "Ориентация": "Гетеросексуальная",
+        "Энниаграмма": "7 (S-энгри)",
+        "Тритип": "ENFP"
+      },
+      "photos": {
+        "Ориентация": "images/character-1.jpg",
+        "Энниаграмма": "images/character-1.jpg",
+        "Тритип": "images/character-1.jpg"
       }
     },
     {
@@ -83,7 +131,11 @@
       "label": "Владислав",
       "image": "images/character-2.jpg",
       "description": "Дядя Миры и Тессы, брат Ориона. Странный тип, живёт в лесу, но девочек любит по-своему.",
-      "tags": [ "universe-1", "male", "neutral" ],
+      "tags": [
+        "universe-1",
+        "male",
+        "neutral"
+      ],
       "info": {
         "Возраст": "50",
         "Пол": "Мужской",
@@ -97,14 +149,26 @@
       "label": "Никс",
       "image": "images/character-1.jpg",
       "description": "Антагонистка второй вселенной. Холодная, расчётливая. Считает, что Мира разрушила её мир.",
-      "tags": [ "universe-2", "female", "villain" ],
+      "tags": [
+        "universe-2",
+        "female",
+        "villain"
+      ],
       "info": {
         "Возраст": "30",
         "Пол": "Женский",
         "Вселенная": "Вторая",
         "Роль": "Антагонистка",
         "Рост": "175 см",
-        "Статус": "Активна"
+        "Статус": "Активна",
+        "Ориентация": "Лесбиянка",
+        "Энниаграмма": "6 (F-энгри)",
+        "Тритип": "ENTJ"
+      },
+      "photos": {
+        "Ориентация": "images/character-1.jpg",
+        "Энниаграмма": "images/character-1.jpg",
+        "Тритип": "images/character-1.jpg"
       }
     },
     {
@@ -112,13 +176,25 @@
       "label": "Рейвен",
       "image": "images/character-2.jpg",
       "description": "Муж Никс. Молчаливый, опасный. Поддерживает её во всём, но иногда сомневается.",
-      "tags": [ "universe-2", "male", "villain" ],
+      "tags": [
+        "universe-2",
+        "male",
+        "villain"
+      ],
       "info": {
         "Возраст": "33",
         "Пол": "Мужской",
         "Вселенная": "Вторая",
         "Роль": "Супруг антагонистки",
-        "Рост": "186 см"
+        "Рост": "186 см",
+        "Ориентация": "Гетеросексуальная",
+        "Энниаграмма": "3 (P-энгри)",
+        "Тритип": "ISTP"
+      },
+      "photos": {
+        "Ориентация": "images/character-2.jpg",
+        "Энниаграмма": "images/character-2.jpg",
+        "Тритип": "images/character-2.jpg"
       }
     },
     {
@@ -126,7 +202,9 @@
       "label": "Леонард",
       "image": "images/avatar.jpg",
       "description": "Один из главных героев",
-      "tags": [ "male" ],
+      "tags": [
+        "male"
+      ],
       "info": {
         "Возраст": "19",
         "Пол": "М",
@@ -182,29 +260,169 @@
     }
   ],
   "edges": [
-    { "id": "e_orion_mira_parent", "from": "orion", "to": "mira", "label": "Отец", "type": "family", "subtype": "parent", "contact": "yes",
-      "feelings": { "from": "Орион разочарован — Мира не принимает его попыток вернуться.", "to": "Мира обижена за пропавшие годы.", "fromMood": "disappointment", "toMood": "resentment" } },
-    { "id": "e_orion_tessa_parent", "from": "orion", "to": "tessa", "label": "Отец", "type": "family", "subtype": "parent", "contact": "yes",
-      "feelings": { "from": "Орион боится сближения — Тесса его почти не помнит.", "to": "Тессе скорее интересно, чем больно.", "fromMood": "fear", "toMood": "interest" } },
-    { "id": "e_lena_mira_parent", "from": "lena", "to": "mira", "label": "Мать", "type": "family", "subtype": "parent", "contact": "yes",
-      "feelings": { "from": "Лена любит дочь и хочет для неё лучшего.", "to": "Мира любит мать, хоть и не всегда понимает.", "fromMood": "love", "toMood": "love" } },
-    { "id": "e_lena_tessa_parent", "from": "lena", "to": "tessa", "label": "Мать", "type": "family", "subtype": "parent", "contact": "yes",
-      "feelings": { "from": "Лена раздражается от постоянных споров с Тессой.", "to": "Тесса всё равно любит мать.", "fromMood": "irritation", "toMood": "love" } },
-    { "id": "e_orion_lena_spouse", "from": "orion", "to": "lena", "label": "Бывшие супруги", "type": "family", "subtype": "spouse", "contact": "no", "divorced": true,
-      "feelings": { "from": "Орион разочарован, что не смог сохранить семью.", "to": "Лена равнодушна — устала от него.", "fromMood": "disappointment", "toMood": "indifference" } },
-    { "id": "e_mira_tessa_sibling", "from": "mira", "to": "tessa", "label": "Сёстры", "type": "family", "subtype": "sibling", "contact": "yes",
-      "feelings": { "from": "Мира симпатизирует Тессе, хоть и ссорится.", "to": "Тесса уважает Миру, хоть и не признаётся.", "fromMood": "sympathy", "toMood": "respect" } },
-    { "id": "e_orion_vlad_sibling", "from": "orion", "to": "vlad", "label": "Братья", "type": "family", "subtype": "sibling", "contact": "no",
-      "feelings": { "from": "Орион равнодушен — они давно не общаются.", "to": "Владислав скучает по брату, но гордый.", "fromMood": "indifference", "toMood": "sympathy" } },
-    { "id": "e_nyx_raven_spouse", "from": "nyx", "to": "raven", "label": "Супруги", "type": "family", "subtype": "spouse", "contact": "yes",
-      "feelings": { "from": "Никс доверяет Рейвену как опоре.", "to": "Рейвен любит её до конца.", "fromMood": "trust", "toMood": "love" } },
-
-    { "id": "e_mira_kael_rom", "from": "mira", "to": "kael", "label": "Возлюбленные", "type": "relationship", "subtype": "romantic",
-      "feelings": { "from": "Мира чувствует к Каэлю тихую симпатию — рядом с ним можно молчать.", "to": "Каэль любит её открыто и тепло.", "fromMood": "sympathy", "toMood": "love" } },
-    { "id": "e_tessa_kael_friend", "from": "tessa", "to": "kael", "label": "Друзья", "type": "relationship", "subtype": "friend",
-      "feelings": { "from": "Тессе интересен Каэль как старший друг.", "to": "Каэль симпатизирует Тессе, присматривает за ней.", "fromMood": "interest", "toMood": "sympathy" } },
-    { "id": "e_mira_nyx_enemy", "from": "mira", "to": "nyx", "label": "Враги", "type": "relationship", "subtype": "enemy",
-      "feelings": { "from": "Мира боится Никс, но защищается.", "to": "Никс в ярости — считает Миру разрушительницей.", "fromMood": "fear", "toMood": "anger" } },
+    {
+      "id": "e_orion_mira_parent",
+      "from": "orion",
+      "to": "mira",
+      "label": "Отец",
+      "type": "family",
+      "subtype": "parent",
+      "contact": "yes",
+      "feelings": {
+        "from": "Орион разочарован — Мира не принимает его попыток вернуться.",
+        "to": "Мира обижена за пропавшие годы.",
+        "fromMood": "disappointment",
+        "toMood": "resentment"
+      }
+    },
+    {
+      "id": "e_orion_tessa_parent",
+      "from": "orion",
+      "to": "tessa",
+      "label": "Отец",
+      "type": "family",
+      "subtype": "parent",
+      "contact": "yes",
+      "feelings": {
+        "from": "Орион боится сближения — Тесса его почти не помнит.",
+        "to": "Тессе скорее интересно, чем больно.",
+        "fromMood": "fear",
+        "toMood": "interest"
+      }
+    },
+    {
+      "id": "e_lena_mira_parent",
+      "from": "lena",
+      "to": "mira",
+      "label": "Мать",
+      "type": "family",
+      "subtype": "parent",
+      "contact": "yes",
+      "feelings": {
+        "from": "Лена любит дочь и хочет для неё лучшего.",
+        "to": "Мира любит мать, хоть и не всегда понимает.",
+        "fromMood": "love",
+        "toMood": "love"
+      }
+    },
+    {
+      "id": "e_lena_tessa_parent",
+      "from": "lena",
+      "to": "tessa",
+      "label": "Мать",
+      "type": "family",
+      "subtype": "parent",
+      "contact": "yes",
+      "feelings": {
+        "from": "Лена раздражается от постоянных споров с Тессой.",
+        "to": "Тесса всё равно любит мать.",
+        "fromMood": "irritation",
+        "toMood": "love"
+      }
+    },
+    {
+      "id": "e_orion_lena_spouse",
+      "from": "orion",
+      "to": "lena",
+      "label": "Бывшие супруги",
+      "type": "family",
+      "subtype": "spouse",
+      "contact": "no",
+      "divorced": true,
+      "feelings": {
+        "from": "Орион разочарован, что не смог сохранить семью.",
+        "to": "Лена равнодушна — устала от него.",
+        "fromMood": "disappointment",
+        "toMood": "indifference"
+      }
+    },
+    {
+      "id": "e_mira_tessa_sibling",
+      "from": "mira",
+      "to": "tessa",
+      "label": "Сёстры",
+      "type": "family",
+      "subtype": "sibling",
+      "contact": "yes",
+      "feelings": {
+        "from": "Мира симпатизирует Тессе, хоть и ссорится.",
+        "to": "Тесса уважает Миру, хоть и не признаётся.",
+        "fromMood": "sympathy",
+        "toMood": "respect"
+      }
+    },
+    {
+      "id": "e_orion_vlad_sibling",
+      "from": "orion",
+      "to": "vlad",
+      "label": "Братья",
+      "type": "family",
+      "subtype": "sibling",
+      "contact": "no",
+      "feelings": {
+        "from": "Орион равнодушен — они давно не общаются.",
+        "to": "Владислав скучает по брату, но гордый.",
+        "fromMood": "indifference",
+        "toMood": "sympathy"
+      }
+    },
+    {
+      "id": "e_nyx_raven_spouse",
+      "from": "nyx",
+      "to": "raven",
+      "label": "Супруги",
+      "type": "family",
+      "subtype": "spouse",
+      "contact": "yes",
+      "feelings": {
+        "from": "Никс доверяет Рейвену как опоре.",
+        "to": "Рейвен любит её до конца.",
+        "fromMood": "trust",
+        "toMood": "love"
+      }
+    },
+    {
+      "id": "e_mira_kael_rom",
+      "from": "mira",
+      "to": "kael",
+      "label": "Возлюбленные",
+      "type": "relationship",
+      "subtype": "romantic",
+      "feelings": {
+        "from": "Мира чувствует к Каэлю тихую симпатию — рядом с ним можно молчать.",
+        "to": "Каэль любит её открыто и тепло.",
+        "fromMood": "sympathy",
+        "toMood": "love"
+      }
+    },
+    {
+      "id": "e_tessa_kael_friend",
+      "from": "tessa",
+      "to": "kael",
+      "label": "Друзья",
+      "type": "relationship",
+      "subtype": "friend",
+      "feelings": {
+        "from": "Тессе интересен Каэль как старший друг.",
+        "to": "Каэль симпатизирует Тессе, присматривает за ней.",
+        "fromMood": "interest",
+        "toMood": "sympathy"
+      }
+    },
+    {
+      "id": "e_mira_nyx_enemy",
+      "from": "mira",
+      "to": "nyx",
+      "label": "Враги",
+      "type": "relationship",
+      "subtype": "enemy",
+      "feelings": {
+        "from": "Мира боится Никс, но защищается.",
+        "to": "Никс в ярости — считает Миру разрушительницей.",
+        "fromMood": "fear",
+        "toMood": "anger"
+      }
+    },
     {
       "id": "e_kael_raven_enemy",
       "from": "kael",
@@ -219,7 +437,6 @@
         "toMood": "respect"
       }
     }
-
   ],
   "gallery": [
     {
@@ -228,9 +445,13 @@
       "caption": "Портрет Миры",
       "author": "NyxArt",
       "authorLink": "https://twitter.com/nyxart",
-      "characters": [ "mira" ],
+      "characters": [
+        "mira"
+      ],
       "edges": [],
-      "tags": [ "universe-1" ]
+      "tags": [
+        "universe-1"
+      ]
     },
     {
       "id": "g2",
@@ -238,9 +459,13 @@
       "caption": "Портрет Каэля",
       "author": "NyxArt",
       "authorLink": "https://twitter.com/nyxart",
-      "characters": [ "kael" ],
+      "characters": [
+        "kael"
+      ],
       "edges": [],
-      "tags": [ "universe-1" ]
+      "tags": [
+        "universe-1"
+      ]
     },
     {
       "id": "g3",
@@ -248,9 +473,16 @@
       "caption": "Мира и Каэль на крыше",
       "author": "StarDraws",
       "authorLink": "https://instagram.com/stardraws",
-      "characters": [ "mira", "kael" ],
-      "edges": [ "e_mira_kael_rom" ],
-      "tags": [ "universe-1" ]
+      "characters": [
+        "mira",
+        "kael"
+      ],
+      "edges": [
+        "e_mira_kael_rom"
+      ],
+      "tags": [
+        "universe-1"
+      ]
     },
     {
       "id": "g4",
@@ -258,9 +490,16 @@
       "caption": "Сёстры",
       "author": "mimi_art",
       "authorLink": "https://t.me/mimi_art",
-      "characters": [ "mira", "tessa" ],
-      "edges": [ "e_mira_tessa_sibling" ],
-      "tags": [ "universe-1" ]
+      "characters": [
+        "mira",
+        "tessa"
+      ],
+      "edges": [
+        "e_mira_tessa_sibling"
+      ],
+      "tags": [
+        "universe-1"
+      ]
     },
     {
       "id": "g5",
@@ -268,9 +507,16 @@
       "caption": "Орион и Мира",
       "author": "NyxArt",
       "authorLink": "https://twitter.com/nyxart",
-      "characters": [ "orion", "mira" ],
-      "edges": [ "e_orion_mira_parent" ],
-      "tags": [ "universe-1" ]
+      "characters": [
+        "orion",
+        "mira"
+      ],
+      "edges": [
+        "e_orion_mira_parent"
+      ],
+      "tags": [
+        "universe-1"
+      ]
     },
     {
       "id": "g6",
@@ -278,8 +524,13 @@
       "caption": "Мира против Никс",
       "author": "StarDraws",
       "authorLink": "https://instagram.com/stardraws",
-      "characters": [ "mira", "nyx" ],
-      "edges": [ "e_mira_nyx_enemy" ],
+      "characters": [
+        "mira",
+        "nyx"
+      ],
+      "edges": [
+        "e_mira_nyx_enemy"
+      ],
       "tags": []
     },
     {
@@ -288,8 +539,12 @@
       "caption": "Мира против Никс",
       "author": "StarDraws",
       "authorLink": "https://instagram.com/stardraws",
-      "characters": [ "Leo" ],
-      "edges": [ "e_mira_nyx_enemy" ],
+      "characters": [
+        "Leo"
+      ],
+      "edges": [
+        "e_mira_nyx_enemy"
+      ],
       "tags": []
     },
     {
@@ -298,8 +553,12 @@
       "caption": "Мира против Никс",
       "author": "StarDraws",
       "authorLink": "https://instagram.com/stardraws",
-      "characters": [ "Leo" ],
-      "edges": [ "e_mira_nyx_enemy" ],
+      "characters": [
+        "Leo"
+      ],
+      "edges": [
+        "e_mira_nyx_enemy"
+      ],
       "tags": []
     }
   ]

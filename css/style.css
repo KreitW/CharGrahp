@@ -1739,3 +1739,183 @@ nav a:hover { color: #ffffff; }
     .char-tabs { flex-direction: column; }
     .char-tab { border-right: none; border-bottom: 1px solid var(--border); }
 }
+
+
+/* ==========================================================
+   ПРАВКИ ПО МАКЕТУ (добавлены в конце файла, чтобы не ломать
+   существующие блоки — всё новое перекрывает старое)
+   ========================================================== */
+
+/* ---------- A. ШАПКА: навигация по центру, кнопки справа ---------- */
+.site-header { justify-content: center; position: relative; }
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    background: transparent;
+    padding: 0;
+}
+.site-nav a {
+    color: #d8d8d8;
+    text-decoration: none;
+    font-size: .95em;
+}
+.site-nav a:hover { color: #ffffff; }
+.site-actions {
+    position: absolute;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 10px;
+}
+.btn--small {
+    padding: 8px 16px;
+    font-size: .82em;
+    letter-spacing: .3px;
+    background: #dedede;
+    color: #141414;
+    border: 1px solid #b9b9b9;
+}
+.btn--small:hover { background: #141414; color: #ffffff; }
+
+/* ---------- B. ДЕРЕВО РОДСТВА (SVG) ---------- */
+.family-graph { position: relative; }
+.family-svg { display: block; }
+.family-svg .ft-node { cursor: pointer; }
+.family-svg .ft-node:hover circle { stroke: #141414; }
+.family-svg .ft-node.is-main circle { stroke-width: 3; }
+.family-svg .ft-node-label {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 13px;
+    fill: #141414;
+}
+.family-svg .ft-edge { cursor: pointer; }
+.family-svg .ft-edge:hover { stroke: #141414 !important; }
+.family-svg .ft-edge-label {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 12px;
+    fill: #5a5a5a;
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+/* Панель уточнения связи (клик по стрелке на дереве) */
+.rel-editor {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 50;
+    width: 280px;
+    background: #ffffff;
+    border: 1px solid #cfcfcf;
+    box-shadow: 0 12px 32px rgba(0,0,0,.18);
+    padding: 16px 18px;
+}
+.rel-editor__title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    letter-spacing: .4px;
+    margin-bottom: 10px;
+}
+.rel-editor__opts { display: flex; flex-direction: column; gap: 6px; }
+.rel-editor__opt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 8px 10px;
+    background: #f6f6f6;
+    border: 1px solid #dcdcdc;
+    cursor: pointer;
+    font-family: 'Lora', Georgia, serif;
+}
+.rel-editor__opt:hover { background: #141414; color: #ffffff; }
+.rel-editor__val { font-size: .95em; }
+.rel-editor__note { font-size: .78em; opacity: .7; }
+.rel-editor__close {
+    margin-top: 12px;
+    width: 100%;
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid #cfcfcf;
+    cursor: pointer;
+    font-family: 'Lora', Georgia, serif;
+}
+
+/* ---------- C. БЛОК «СВЯЗИ» по макету ----------
+   фото слева -> имя -> цветная полоса (эмоция) -> эмоция -> текст */
+.rel-card {
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    gap: 20px;
+    align-items: start;
+    padding: 22px 0;
+    border-bottom: 1px dashed var(--border);
+}
+.rel-card:last-of-type { border-bottom: none; }
+.rel-card__photo img {
+    width: 116px;
+    height: 116px;
+    object-fit: cover;
+    filter: grayscale(1);
+    border: 1px solid var(--border);
+}
+.rel-card__name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 1.7em;
+    margin: 0 0 10px;
+    line-height: 1.1;
+}
+/* Цветная полоса = эмоция (единственное место, где остаётся цвет) */
+.rel-card__stripe {
+    height: 6px;
+    width: 74px;
+    margin-bottom: 8px;
+    border-radius: 1px;
+}
+.rel-card__mood {
+    font-family: 'Lora', Georgia, serif;
+    font-size: .9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.rel-card__text {
+    font-size: 1em;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin: 0;
+}
+.rel-card__link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: .9em;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+}
+.side-thumb--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: .85em;
+    min-height: 120px;
+}
+
+/* ---------- D. СТИКЕРЫ-ФАКТЫ (ориентация / энниаграмма / тритип) ----------
+   Если в data.json у персонажа есть поля «Ориентация», «Энниаграмма»,
+   «Тритип» — они попадут в баннер отдельными наклейками. */
+.char-sticker--photo { width: 132px; padding: 8px; }
+.char-sticker--photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    filter: grayscale(1);
+}
+.char-sticker--photo .char-sticker__label { margin-top: 8px; }
