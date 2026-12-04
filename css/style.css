@@ -1029,7 +1029,7 @@ details.block h2 { display: none; }
     inset: 0; 
     z-index: 1;
     /* Картинка растянется на всю ширину монитора */
-    background: url('/images/home/backk.jpg') center/cover no-repeat;
+    background: url('/images/home/back.png') center/cover no-repeat;
     background-color: #532dac;
 }
 
@@ -1051,13 +1051,13 @@ details.block h2 { display: none; }
     position: absolute;
     z-index: 3; 
     left: 10%;
-    bottom: -30%; /* Стоит на нижней границе */
+    bottom: -10%; /* Стоит на нижней границе */
     height: 100%; /* Рост по высоте баннера */
     pointer-events: none;
 }
 
 .char-base img {
-    height: 100%;
+    height: 150%;
     width: auto;
     display: block;
 }
@@ -1070,7 +1070,7 @@ details.block h2 { display: none; }
     pointer-events: none;
     /* Картинка рваных краёв с прозрачной серединой. 
        Если картинки пока нет, этот слой просто пропустит клики */
-    background: url('../images/home/backfrontt.png') center/100% 100% no-repeat;
+    background: url('../images/home/backfront.png') center/100% 100% no-repeat;
 }
 
 /* ---------- СЛОЙ 5: ВЕРХНЯЯ ЧАСТЬ ПЕРСОНАЖА ---------- */
@@ -1078,7 +1078,7 @@ details.block h2 { display: none; }
     position: absolute;
     z-index: 5; /* ПОВЕРХ рамки */
     left: 15%; /* Выравниваем относительно тела */
-    bottom: -50%; /* Позиционируем руку или голову */
+    bottom: 10%; /* Позиционируем руку или голову */
     height: 80%; /* Размер верхней части */
     pointer-events: none;
     /* Анимация для руки/головы */
@@ -1120,21 +1120,98 @@ details.block h2 { display: none; }
     font-size: 0.9em;
 }
 
-.sticker--a {
-    right: 10%;
-    top: -5%; /* Свисает сверху за границу баннера */
-    transform: rotate(5deg);
+/* ---------- СЛОЙ 10: НАКЛЕЙКИ (ФОТО) ---------- */
+.sticker {
+    position: absolute;
+    z-index: 10; /* Самый верх для наклеек */
+    width: 160px;
+    background: #ffffff;
+    padding: 10px 10px 35px; /* Снизу место под подпись */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    margin: 0;
+    cursor: pointer;
+    
+    /* Плавный переход для эффекта наведения */
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                box-shadow 0.3s ease;
 }
 
-/* ---------- СЛОЙ 6: ДЕКОР ---------- */
+/* Эффект при наведении: легкое увеличение и усиление тени */
+.sticker:hover {
+    z-index: 11; /* Повышаем приоритет, чтобы перекрыть соседние элементы */
+    box-shadow: 0 15px 35px rgba(0,0,0,0.35); /* Тень становится глубже */
+}
+
+.sticker img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1; /* Фото всегда квадратное */
+    object-fit: cover;
+    filter: grayscale(1);
+}
+
+.sticker figcaption {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.9em;
+    color: #333;
+}
+
+/* Позиции наклеек */
+.sticker--a {
+    right: 12%;
+    top: 5%;
+    transform: rotate(6deg);
+}
+/* При наведении сохраняем угол наклона (6deg) и добавляем масштаб */
+.sticker--a:hover {
+    transform: scale(1.08) rotate(6deg); 
+}
+
+.sticker--b {
+    right: 25%;
+    bottom: 10%;
+    transform: rotate(-4deg);
+}
+/* При наведении сохраняем угол наклона (-4deg) и добавляем масштаб */
+.sticker--b:hover {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+
+/* ---------- СЛОЙ 20: ДОП. ЭЛЕМЕНТЫ (ДЕКОР) ---------- */
 .deco {
     position: absolute;
-    z-index: 6;
-    right: 5%;
-    bottom: -10%; /* Тоже вылезает за границы */
-    width: 60px;
-    pointer-events: none;
-    animation: spin 10s linear infinite;
+    z-index: 20; /* Поверх ВООБЩЕ всего, даже поверх наклеек */
+    pointer-events: none; /* Чтобы не мешали кликам */
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+    
+    /* Анимация покачивания */
+    animation: sway 4s ease-in-out infinite;
+    transform-origin: center center;
+}
+
+/* Индивидуальное позиционирование для каждого элемента (настрой под себя) */
+.deco--a {
+    right: 9%;
+    top: 0%;
+    width: 60px; /* Размер элемента */
+}
+
+.deco--b {
+    right: 28%;
+    bottom: 15%;
+    width: 45px;
+    animation-delay: 1.5s; /* Задержка, чтобы они качались вразнобой */
+}
+
+/* Сама анимация покачивания */
+@keyframes sway {
+    0%   { transform: rotate(-10deg) translateY(0); }
+    50%  { transform: rotate(10deg) translateY(-5px); }
+    100% { transform: rotate(-10deg) translateY(0); }
 }
 
 /* --- АНИМАЦИИ --- */
