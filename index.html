@@ -17,31 +17,22 @@
     </header>
 
     <main>
+        <!-- Баннер: всему, что внутри, разрешено вылезать за границы -->
         <section class="hero-banner">
 
-            <!-- ===== СЛОЙ 0: ПОРВАННАЯ БУМАГА =====
-                 Картинка чуть больше баннера (inset: -18px),
-                 чтобы рваные края выходили за границы
-                 и было видно, что это именно бумага. -->
-            <div class="banner__paper" aria-hidden="true">
-                <img src="images/BannerBackTwo.jpg" alt="">
+            <!-- СЛОЙ 1: Подложка -->
+            <div class="banner-bg" aria-hidden="true"></div>
+
+            <!-- СЛОЙ 2: Персонаж (стоит на подложке и вылезает вверх) -->
+            <div class="banner-char" aria-hidden="true">
+                <img src="images/home/Meback.png" alt="Персонаж">
             </div>
 
-            <!-- ===== СЛОЙ 3: ПЕРСОНАЖ, ТОРЧИТ ИЗ-ЗА КРАЯ =====
-                 Стоит слева, вылезает вверх за границу.
-                 Какая именно часть видна — решает clip-path.
-                 Сейчас показан верхний правый кусок
-                 (как будто рука / плечо торчит из-за края).
-                 Меняй inset(top right bottom left) под свой рисунок. -->
-            <div class="banner__character" aria-hidden="true">
-                <img src="images/Im-Leo-ref.jpg" alt="">
-            </div>
-
-            <!-- ===== СЛОЙ 2: ТЕКСТ ===== -->
-            <div class="banner__content">
-                <h1 class="banner__title">Meow</h1>
-                <p class="banner__lead">Здесь живут герои моих историй.</p>
-                <p class="banner__sub">
+            <!-- СЛОЙ 3: Текст и кнопки -->
+            <div class="banner-content">
+                <h1 class="banner-title">Meow</h1>
+                <p class="banner-lead">Здесь живут герои моих историй.</p>
+                <p class="banner-sub">
                     Можно посмотреть их связи в виде интерактивного графа — тянуть, крутить, кликать,
                     а можно зайти в каталог и почитать подробнее.
                 </p>
@@ -51,26 +42,24 @@
                 </div>
             </div>
 
-            <!-- ===== СЛОЙ 4: ФОТО-РАМКИ СПРАВА =====
-                 Каждая рамка = 3 слоя:
-                   1) .photo-frame__backdrop — подложка (сюда можно
-                      вписать свою картинку рамки через background-image)
-                   2) .photo-frame__photo     — сама фотография
-                   3) .photo-frame__deco      — движущееся украшение
-                                                 (цветочек, звёздочка, ленточка) -->
-            <figure class="photo-frame photo-frame--a">
-                <div class="photo-frame__backdrop" aria-hidden="true"></div>
-                <img class="photo-frame__photo" src="images/character-1.jpg" alt="Мира">
-                <img class="photo-frame__deco" src="images/deco-flower.png" alt="" aria-hidden="true">
-                <figcaption class="photo-frame__caption">Мира</figcaption>
+            <!-- СЛОЙ 4: Края подложки (кладутся ПОВЕРХ персонажа, чтобы он выходил из-за них) -->
+            <!-- Если у тебя нет отдельной картинки с краями, этот блок можно удалить -->
+            <div class="banner-edges" aria-hidden="true"></div>
+
+            <!-- СЛОЙ 5: Наклейки (фото) -->
+            <figure class="sticker sticker--a">
+                <img src="images/character-1.jpg" alt="Мира">
+                <figcaption>Мира</figcaption>
             </figure>
 
-            <figure class="photo-frame photo-frame--b">
-                <div class="photo-frame__backdrop" aria-hidden="true"></div>
-                <img class="photo-frame__photo" src="images/character-2.jpg" alt="Каэль">
-                <img class="photo-frame__deco" src="images/deco-star.png" alt="" aria-hidden="true">
-                <figcaption class="photo-frame__caption">Каэль</figcaption>
+            <figure class="sticker sticker--b">
+                <img src="images/character-2.jpg" alt="Каэль">
+                <figcaption>Каэль</figcaption>
             </figure>
+
+            <!-- СЛОЙ 6: Анимированные элементы (поверх всего) -->
+            <img class="deco-spin" src="images/deco-star.png" alt="" aria-hidden="true">
+            <img class="deco-sway" src="images/deco-flower.png" alt="" aria-hidden="true">
 
         </section>
 
