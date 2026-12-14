@@ -1,0 +1,238 @@
+/* ==========================================================
+   ГЛАВНАЯ СТРАНИЦА — СЛОИ БАННЕРА
+   ========================================================== */
+
+/* --- ГЛАВНЫЙ БАННЕР --- */
+.hero-banner {
+    position: relative;
+    width: 100%;         
+    max-width: 100vw;     
+    min-height: 80vh;     
+    margin: 0;            
+    padding: 0;           
+    overflow: visible;    
+    display: flex;
+    align-items: center;
+}
+
+/* Слой 1: Подложка. Занимает ровно 100% баннера */
+.banner-bg {
+    position: absolute;
+    inset: 0; 
+    z-index: 1;
+    background: url('../images/home/back.png') center/100% 100% no-repeat;
+    background-color: #532dac;
+}
+
+/* Слой 2: Текст */
+.banner-content {
+    position: relative;
+    z-index: 2; 
+    
+    /*Ширина плашки (было 500px) */
+    width: 100%;
+    max-width: 500px; 
+    
+    /* Центрируем сам блок на экране (сдвиг вправо, чтобы не задеть персонажа) */
+    margin-left: 37%; 
+    margin-bottom: 10%;
+    
+    /* Увеличиваем внутренние отступы, чтобы текст "дышал" */
+    padding: 50px 40px;
+    
+    background: rgba(255, 255, 255, 0.75); /* Чуть плотнее фон для читаемости */
+    backdrop-filter: blur(8px);
+    border-radius: 4px; /* Легкое скругление углов */
+    
+    /* ГЛАВНОЕ: Выравниваем весь текст и кнопки по центру */
+    text-align: center; 
+}
+
+/* Настраиваем заголовок */
+.banner-title {
+    font-size: clamp(2.5rem, 5vw, 4rem); /* Адаптивный размер шрифта */
+    margin-bottom: 20px;
+}
+
+/* Настраиваем мелкий текст */
+.banner-sub {
+    font-size: 1.05em;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0 auto 35px auto; /* Отступ снизу до кнопок */
+    max-width: 90%; /* Чтобы текст не растягивался на всю ширину плашки */
+}
+
+/* Контейнер для кнопок */
+.buttons {
+    display: flex;
+    gap: 20px; /* Расстояние между кнопками */
+    justify-content: center; /* Центрируем кнопки */
+    flex-wrap: wrap; /* Если экран узкий, они перенесутся на новую строку */
+}
+
+/* ---------- СЛОЙ 3: ПЕРСОНАЖ (ОСНОВА) ---------- */
+.char-base {
+    position: absolute;
+    z-index: 3; 
+    left: 10%;
+    bottom: 10%; 
+    height: 100%; 
+    pointer-events: none;
+}
+
+.char-base img {
+    height: 120%;
+    width: auto;
+    display: block;
+}
+
+/* ---------- СЛОЙ 4: ГРАНИЦЫ (РАМКА) ---------- */
+.banner-frame {
+    position: absolute;
+    inset: -10px; 
+    z-index: 4; 
+    pointer-events: none;
+    background: url('../images/home/backfront.png') center/100% 100% no-repeat;
+}
+
+/* ---------- СЛОЙ 5: ВЕРХНЯЯ ЧАСТЬ ПЕРСОНАЖА ---------- */
+.char-top {
+    position: absolute;
+    z-index: 5; 
+    left: 20%; 
+    bottom: 60%; 
+    height: 80%; 
+    pointer-events: none;
+    animation: float 3s ease-in-out infinite;
+}
+
+.char-top img {
+    height: 150%;
+    width: auto;
+    display: block;
+    transform: rotate(25deg);
+}
+
+/* ---------- СЛОЙ 6: НАКЛЕЙКИ (ФОТО) ---------- */
+.sticker {
+    position: absolute;
+    z-index: 10;
+    width: 400px; /* ШИРИНА ПОДЛОЖКИ (всей наклейки) */
+    margin: 0;
+    cursor: pointer;
+    
+    /* Отключаем анимацию, чтобы они были статичны */
+    animation: none !important; 
+    
+    /* Плавный переход для наведения */
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                box-shadow 0.3s ease;
+}
+
+/* Эффект при наведении (увеличивается вся наклейка целиком) */
+.sticker:hover {
+    z-index: 15;
+}
+
+/* Слой 6.1: Подложка (мятая бумага) */
+.sticker__bg {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3)); /* Тень от бумаги */
+}
+
+/* Слой 6.2: Фотография внутри */
+.sticker__photo {
+    position: absolute;
+    /* Центрируем фото идеально по центру подложки */
+    top: 50%;
+    left: 50%;
+    /* Сдвигаем на -50% его собственных размеров и добавляем легкий наклон */
+    transform: translate(-60%, -40%) rotate(-3deg); 
+    
+    width: 65%; /* Ширина фото относительно подложки (65% - значит оно меньше рамки) */
+    height: auto;
+    display: block;
+    
+    /* Если у фото нет своей белой рамки, добавить здесь */
+    /*border: 4px solid #ffffff; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4); /* Тень от фото на бумаге */
+}
+
+/* Слой 6.3: Текст */
+.sticker__caption {
+    position: absolute;
+    bottom: 8%;
+    left: 0;
+    width: 105%;
+    text-align: center;
+    font-size: 2em;
+    font-weight: 500;
+    color: #333;
+    letter-spacing: 0.5px;
+    z-index: 3;
+}
+
+/* --- Позиции и наклоны самих наклеек на баннере --- */
+.sticker--a {
+    right: 0%;
+    top: -5%;
+    transform: rotate(13deg);
+}
+.sticker--a:hover {
+    transform: scale(1.08) rotate(8deg); 
+}
+
+.sticker--b {
+    right: 15%;
+    bottom: 20%;
+    transform: rotate(-12deg);
+}
+.sticker--b:hover {
+    transform: scale(1.08) rotate(-6deg);
+}
+
+/* ---------- СЛОЙ 7: ДОП. ЭЛЕМЕНТЫ (ДЕКОР) ---------- */
+.deco {
+    position: absolute;
+    z-index: 20; 
+    pointer-events: none; 
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+    
+    /* Анимация покачивания */
+    animation: sway 4s ease-in-out infinite;
+    transform-origin: center center;
+}
+
+.deco--a {
+    right: 3%;
+    top: 65%;
+    width: 300px; 
+    transform: rotate(30deg);
+}
+
+.deco--b {
+    right: 55%;
+    bottom: 65%;
+    width: 400px;
+    animation-delay: 2s; 
+}
+
+/* Сама анимация покачивания (только для декора!) */
+@keyframes sway {
+    0%   { transform: rotate(-10deg) translateY(0); }
+    50%  { transform: rotate(10deg) translateY(-5px); }
+    100% { transform: rotate(-10deg) translateY(0); }
+}
+
+/* --- АНИМАЦИИ --- */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
